@@ -4,10 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>打破容貌焦慮的枷鎖</title>
-    <script src="unity/Build/ShapeOfMe.loader.js"></script>
-    <script>
-        var unityInstance = UnityLoader.instantiate("unity-canvas", "unity/Build/ShapeOfMe.data");
-    </script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/ScrollMagic.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/1.0.11/pako.min.js"></script>
@@ -51,26 +47,6 @@
             }, 500);
         }
 
-        // 禁用頁面垂直滾動，直到遊戲結束
-        document.body.style.overflowY = 'hidden';
-
-        // 當遊戲結束時恢復滾動
-        function enableScroll() {
-            document.body.style.overflowY = 'auto';  // 允許整個頁面滾動
-        }
-
-        // 監聽遊戲結束的訊息
-        window.addEventListener('message', (event) => {
-            if (event.data === 'gameOver') {
-                enableScroll();  // 遊戲結束時允許滾動
-            }
-        });
-
-        // 當在 iframe 上滾動時，將事件傳遞給父頁面
-        iframe.contentWindow.addEventListener('wheel', (event) => {
-            event.preventDefault(); // 禁止 iframe 自己的滾動
-            window.scrollBy(0, event.deltaY); // 傳遞滾動事件到頁面
-        });
 
     </script>
     
@@ -460,7 +436,8 @@
         /* 這是針對 Unity 遊戲的專屬 iframe 樣式 */
         .unity-iframe {
             width: 960px;           /* 設置 Unity 遊戲的具體寬度 */
-            height: 540px;          /* 設置 Unity 遊戲的具體高度 */
+            height: auto;           /* 高度依寬度等比例縮放 */
+            aspect-ratio: 16 / 9;   /* 維持 960x540 的比例 */
             margin: 0 auto; /* 水平居中 */
             display: block; /* 設置塊級元素 */
             border: none; /* 無邊框 */
@@ -680,6 +657,80 @@
 
 
 
+
+
+        /* ===== 手機版 RWD 修正 ===== */
+        @media (max-width: 960px) {
+            /* 章節標題改回橫排，放在文章上方，不再浮動疊在內文上 */
+            .chapter-title,
+            .chapter-title.sticky {
+                writing-mode: horizontal-tb;
+                position: static;
+                margin: 0 0 100px 0;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .chapter-section {
+                padding: 60px 16px 30px 16px;
+            }
+
+            /* 文章白框：佔滿可用寬度，內距算進寬度裡 */
+            .content {
+                width: auto;
+                box-sizing: border-box;
+                padding: 10px 20px;
+                margin: 20px 0;
+            }
+
+            /* 白框上方的小標題允許換行 */
+            .content h2 {
+                white-space: normal;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* 圖表框不超出畫面 */
+            #chart-container {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 12px;
+            }
+
+            /* 故事卡改成上下排 */
+            .story-cards {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+            .story-card {
+                width: 100%;
+                max-width: 340px;
+                box-sizing: border-box;
+                margin: 0;
+            }
+
+            /* 右側導覽圓點縮小並貼齊右邊，避免蓋住內文 */
+            .dot-nav {
+                right: 2px;
+                padding: 4px;
+            }
+            .dot-nav li {
+                margin: 6px 0;
+            }
+            .dot {
+                width: 8px;
+                height: 8px;
+                margin: 6px 0;
+            }
+
+            /* 開場遊戲提示字不要被擠成直排 */
+            .game-hint {
+                width: auto;
+                white-space: nowrap;
+            }
+        }
 
     </style>
     
