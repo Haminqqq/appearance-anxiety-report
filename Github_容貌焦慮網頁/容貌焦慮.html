@@ -34,18 +34,6 @@
             }, 1000); // 1秒後顯示提示文字
            
         }
-        function allowManualScroll() {
-            // 確保滾動可用，允許用戶手動滾動
-            document.body.style.overflow = 'auto';  // 設置 body 可以滾動
-            
-            // 淡入顯示內容區域
-            setTimeout(() => {
-                const content = document.querySelector('.content');
-                if (content) {
-                    content.style.opacity = '1';  // 設置內容透明度為可見
-                }
-            }, 500);
-        }
 
 
     </script>
@@ -797,18 +785,6 @@
                 const gameIframe = document.querySelector('iframe');
                 let hasShownHint = false;
                 const iframes = document.querySelectorAll('iframe, .unity-iframe');
-
-                // 當遊戲結束時恢復滾動
-                function enableScroll() {
-                    document.body.style.overflowY = 'auto';
-                }
-
-                // 監聽遊戲結束的訊息
-                window.addEventListener('message', (event) => {
-                    if (event.data === 'gameOver') {
-                        enableScroll();
-                    }
-                });
 
                 // 當在 iframe 上滾動時，將事件傳遞給父頁面
                 iframes.forEach(iframe => {
