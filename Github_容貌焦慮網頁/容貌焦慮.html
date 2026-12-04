@@ -24,17 +24,18 @@
             heroContent.style.display = 'block';
             heroContent.classList.add('fade-in');
 
-            // 將 h1 和 p 的透明度設置為 1，並添加淡入效果
+            // 標題由模糊變清晰、微微上浮淡入（副標題稍晚出現，見 CSS transition-delay）
             setTimeout(() => {
-                h1.style.opacity = '1';  
+                heroContent.classList.add('is-visible');
+                h1.style.opacity = '1';
                 p.style.opacity = '1';
-            }, 1000);  // 1000 毫秒後觸發淡入
+            }, 600);
 
-            // 延遲顯示提示文字，並添加閃爍效果的 class
+            // 標題出現後再顯示捲動提示
             setTimeout(() => {
                 hint.style.display = 'block';
                 hint.classList.add('fade-in-out');
-            }, 1000); // 1秒後顯示提示文字
+            }, 2800);
            
         }
 
@@ -1175,6 +1176,34 @@
             height: 26px;
             background: var(--accent);
             transform: none;
+        }
+
+        /* ---------- 開場大標題（拼完鏡子後淡入） ---------- */
+        .hero-content h1,
+        .hero-content p {
+            transform: translateY(18px);
+            filter: blur(10px);
+            transition: opacity 1.8s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), filter 1.8s ease;
+        }
+        .hero-content p { transition-delay: 0.5s; }
+        .hero-content.is-visible h1,
+        .hero-content.is-visible p {
+            transform: none;
+            filter: none;
+        }
+        .hero-content h1 {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: clamp(1.9rem, 6vw, 4.5rem);
+            letter-spacing: 0.08em;
+            text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        .hero-content p {
+            margin-top: 14px;
+            font-size: clamp(0.8rem, 2.4vw, 1.15rem);
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
         }
 
         /* ---------- 手機 ---------- */
