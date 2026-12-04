@@ -1206,6 +1206,39 @@
             text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
         }
 
+        /* ---------- 鎖鏈斷裂、門打開的動畫 ---------- */
+        #door-scene {
+            position: relative;
+            height: 320vh;           /* 捲動距離：越高動畫越慢 */
+        }
+        .door-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #door-svg {
+            width: min(440px, 80vw);
+            max-height: 78vh;
+            height: auto;
+            overflow: visible;
+        }
+        .door-hint {
+            margin-top: 8px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            background: rgba(20, 17, 16, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #F5F0E9;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            transition: opacity 0.3s ease;
+        }
+
         /* ---------- 手機 ---------- */
         @media (max-width: 600px) {
             .chapter-section { padding: 80px 16px 40px; }
@@ -1767,16 +1800,13 @@
         </div>
     </div>
 
-    <section id="trigger-section" style="text-align: center;">
-        <img src="images/test1.png" class="image-switch" id="image1" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test2.png" class="image-switch" id="image2" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test3.png" class="image-switch" id="image3" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test4.png" class="image-switch" id="image4" style="width: 40%; display: none; margin: 0 auto;">
-        
+    <!-- 鎖鏈斷裂、門被打開的捲動動畫（SVG 由下方程式繪製） -->
+    <section id="door-scene" aria-label="插圖動畫：纏住門的鎖鏈斷開，門被打開，光從門後透出">
+        <div class="door-stage">
+            <svg id="door-svg" viewBox="0 0 400 470" role="img" aria-hidden="true"></svg>
+            <div class="door-hint">請繼續往下滾動</div>
+        </div>
     </section>
-    <div id="scroll-hint">請繼續往下滾動</div>
-    <!-- 新增的空白區域，確保足夠高度來觸發滾動效果 -->
-    <section class="empty-section" style="height: 100vh;"></section>
 
     <!-- 第四章 -->
      <div class="chapter-section" id="chapter4">
@@ -1880,7 +1910,6 @@
             // 呼叫各功能處理函數
             handleHeroVisibility(scrollPosition);
             handleChapterVisibility(scrollPosition);
-            handleImageSwitching(scrollPosition);
             handleStickyTitles(scrollPosition);
         }
     
@@ -1956,58 +1985,6 @@
 
 
 
-        //切換圖片
-        function handleImageSwitching(scrollPosition) {
-            const triggerSection = document.getElementById('trigger-section');
-            const images = document.querySelectorAll('.image-switch');
-            const sectionTop = triggerSection.getBoundingClientRect().top + window.scrollY;
-            const sectionHeight = triggerSection.offsetHeight;
-            const hintText = document.getElementById('scroll-hint'); // 提示文字元素
-
-            // 定義每張圖片顯示的滾動觸發點
-            const triggerPoints = [
-                sectionTop,
-                sectionTop + sectionHeight / 4,
-                sectionTop + (sectionHeight / 4) * 2,
-                sectionTop + (sectionHeight / 4) * 3
-            ];
-
-            let isFirstImageFullyVisible = false; // 用於追蹤第一張圖片是否完全可見
-            images.forEach((img, index) => {
-                const rect = img.getBoundingClientRect();
-                const isFullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight; // 圖片是否完全可見
-                const isVisible = scrollPosition >= triggerPoints[index] && (index === images.length - 1 || scrollPosition < triggerPoints[index + 1]);
-
-                // 控制每張圖片的顯示/隱藏
-                if (isVisible) {
-                    img.style.display = 'block';
-
-                    if (index === 0 && isFullyVisible) {
-                        isFirstImageFullyVisible = true; // 更新第一張圖片完全可見狀態
-                    }
-                } else {
-                    img.style.display = 'none';
-                }
-            });
-
-            // 顯示或隱藏提示文字
-            if (isFirstImageFullyVisible) {
-                hintText.style.display = 'block';
-            } else {
-                hintText.style.display = 'none';
-            }
-
-            // 處理最後一張圖片的淡出效果
-            const lastImage = images[images.length - 1];
-            const lastTriggerPoint = triggerPoints[triggerPoints.length - 1];
-            const fadeOutTrigger = lastTriggerPoint + sectionHeight / 4;
-
-            if (scrollPosition >= fadeOutTrigger) {
-                lastImage.classList.add('hidden'); // 添加隱藏類
-            } else {
-                lastImage.classList.remove('hidden'); // 移除隱藏類
-            }
-        }
 
     
 
@@ -2423,6 +2400,193 @@
         });
 
 
+    </script>
+    <script>
+        // ===== 鎖鏈斷裂、門被打開的捲動動畫 =====
+        (function () {
+            const scene = document.getElementById('door-scene');
+            const svg = document.getElementById('door-svg');
+            if (!scene || !svg) return;
+            const NS = 'http://www.w3.org/2000/svg';
+            const INK = '#3A3045';
+
+            function el(tag, attrs, parent) {
+                const node = document.createElementNS(NS, tag);
+                for (const k in attrs) node.setAttribute(k, attrs[k]);
+                (parent || svg).appendChild(node);
+                return node;
+            }
+
+            // 門框與開口位置
+            const F = { x1: 128, x2: 272, y1: 88, y2: 392 };
+            const CX = 200, CY = 236; // 鎖頭與鎖鏈交會點
+
+            // 光暈（門打開後透出的光）
+            const defs = el('defs', {});
+            const rg = el('radialGradient', { id: 'door-glow', cx: '50%', cy: '55%', r: '50%' }, defs);
+            el('stop', { offset: '0%', 'stop-color': '#FFF4E2', 'stop-opacity': '1' }, rg);
+            el('stop', { offset: '55%', 'stop-color': '#FFD9C2', 'stop-opacity': '0.55' }, rg);
+            el('stop', { offset: '100%', 'stop-color': '#FFD9C2', 'stop-opacity': '0' }, rg);
+            const lg = el('linearGradient', { id: 'door-inside', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+            el('stop', { offset: '0%', 'stop-color': '#FFF8EC' }, lg);
+            el('stop', { offset: '100%', 'stop-color': '#FFD6BF' }, lg);
+
+            const halo = el('ellipse', { cx: CX, cy: 250, rx: 120, ry: 170, fill: 'url(#door-glow)', opacity: 0 });
+
+            // 門後的空間：先是暗的，打開後被光填滿
+            el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: '#4A4160' });
+            const inside = el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: 'url(#door-inside)', opacity: 0 });
+
+            // 地板線
+            el('line', { x1: 60, y1: F.y2, x2: 340, y2: F.y2, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.35 });
+
+            // 門板（以多邊形模擬透視開門）
+            const doorEdge = el('polygon', { fill: '#E9DFEF', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+            const door = el('polygon', { fill: '#FBF7F2', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+            const panelTop = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
+            const panelBottom = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
+            const knob = el('circle', { r: 5, fill: INK });
+
+            // 門框（畫在門板上方）
+            el('path', {
+                d: `M${F.x1 - 16},${F.y2} V${F.y1 - 16} H${F.x2 + 16} V${F.y2} M${F.x1},${F.y2} V${F.y1} H${F.x2} V${F.y2}`,
+                fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
+            });
+
+            // 鎖鏈：三條穿過中心點，每條在中心斷成兩半
+            const chainsLayer = el('g', {});
+            const chainDefs = [
+                [[92, 128], [308, 344]],
+                [[308, 128], [92, 344]],
+                [[84, CY], [316, CY]]
+            ];
+            const halves = [];
+            function buildHalf(ax, ay, bx, by) {
+                // 從外側固定點 (ax, ay) 畫到中心 (bx, by)
+                const g = el('g', {}, chainsLayer);
+                const len = Math.hypot(bx - ax, by - ay);
+                const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+                const step = 13;
+                for (let d = 8, i = 0; d < len - 4; d += step, i++) {
+                    const t = d / len;
+                    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+                    // 正面的環（中空）與側面的環（細長實心）交錯，看起來像真的鎖鏈
+                    const side = i % 2 === 1;
+                    el('rect', {
+                        x: x - 10, y: y - (side ? 1.8 : 5.5),
+                        width: 20, height: side ? 3.6 : 11,
+                        rx: side ? 1.8 : 5.5,
+                        transform: `rotate(${ang} ${x} ${y})`,
+                        fill: side ? INK : 'none', stroke: INK, 'stroke-width': side ? 0 : 2.6
+                    }, g);
+                }
+                return { g, ax, ay, dir: bx > ax ? 1 : -1 };
+            }
+            chainDefs.forEach(([a, b]) => {
+                halves.push(buildHalf(a[0], a[1], CX, CY));
+                halves.push(buildHalf(b[0], b[1], CX, CY));
+            });
+
+            // 鎖頭
+            const lock = el('g', {});
+            el('path', { d: `M${CX - 11},${CY + 4} V${CY - 6} a11,11 0 0 1 22,0 V${CY + 4}`, fill: 'none', stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round' }, lock);
+            el('rect', { x: CX - 17, y: CY + 2, width: 34, height: 28, rx: 6, fill: '#FBF7F2', stroke: INK, 'stroke-width': 3 }, lock);
+            el('circle', { cx: CX, cy: CY + 13, r: 3.6, fill: INK }, lock);
+            el('rect', { x: CX - 1.4, y: CY + 14, width: 2.8, height: 8, rx: 1.4, fill: INK }, lock);
+
+            // 碎片
+            const shards = [];
+            for (let i = 0; i < 9; i++) {
+                const a = (i / 9) * Math.PI * 2 + 0.3;
+                const s = 4 + (i % 3) * 2.5;
+                const poly = el('polygon', {
+                    points: `0,${-s} ${s * 0.8},${s * 0.6} ${-s * 0.7},${s * 0.4}`,
+                    fill: i % 2 ? '#FBF7F2' : '#E9DFEF', stroke: INK, 'stroke-width': 1.4, opacity: 0
+                });
+                shards.push({ poly, a, dist: 90 + (i % 4) * 28 });
+            }
+
+            const hint = scene.querySelector('.door-hint');
+            const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+            const seg = (p, a, b) => clamp((p - a) / (b - a));
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+            const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            const pts = arr => arr.map(p => p.join(',')).join(' ');
+
+            function render(p) {
+                // 1. 掙扎：鎖鏈微微震動
+                const strain = seg(p, 0.08, 0.26);
+                const shake = strain > 0 && strain < 1 ? Math.sin(p * 900) * 2.2 * strain : 0;
+
+                // 2. 斷裂：鎖鏈兩半各自垂落、淡出
+                const brk = easeOut(seg(p, 0.26, 0.46));
+                halves.forEach(h => {
+                    const rot = h.dir * 62 * brk;
+                    h.g.setAttribute('transform', `translate(${shake},${shake * 0.5}) rotate(${rot} ${h.ax} ${h.ay})`);
+                    h.g.setAttribute('opacity', 1 - seg(p, 0.36, 0.52));
+                });
+
+                // 鎖頭掉落
+                const fall = seg(p, 0.27, 0.48);
+                lock.setAttribute('transform', `translate(${shake + fall * 14},${fall * fall * 150}) rotate(${fall * 38} ${CX} ${CY + 15})`);
+                lock.setAttribute('opacity', 1 - seg(p, 0.42, 0.5));
+
+                // 碎片飛散
+                const burst = seg(p, 0.27, 0.45);
+                shards.forEach((s, i) => {
+                    const d = easeOut(burst) * s.dist;
+                    const x = CX + Math.cos(s.a) * d;
+                    const y = CY + Math.sin(s.a) * d + burst * burst * 40;
+                    s.poly.setAttribute('transform', `translate(${x},${y}) rotate(${burst * 220 * (i % 2 ? 1 : -1)})`);
+                    s.poly.setAttribute('opacity', burst > 0 && burst < 1 ? 1 - burst : 0);
+                });
+
+                // 3. 開門
+                const open = easeInOut(seg(p, 0.48, 0.86));
+                const th = open * 72 * Math.PI / 180;
+                const w = F.x2 - F.x1;
+                const fx = F.x1 + w * Math.cos(th);
+                const dy = 26 * Math.sin(th);
+                const q = [[F.x1, F.y1], [fx, F.y1 - dy], [fx, F.y2 + dy * 0.5], [F.x1, F.y2]];
+                door.setAttribute('points', pts(q));
+                // 門的厚度
+                const t = 7 * Math.sin(th);
+                doorEdge.setAttribute('points', pts([[fx, F.y1 - dy], [fx + t, F.y1 - dy + 3], [fx + t, F.y2 + dy * 0.5 - 2], [fx, F.y2 + dy * 0.5]]));
+                // 門板上的裝飾框（在四邊形上取點）
+                const at = (u, v) => {
+                    const top = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u];
+                    const bot = [q[3][0] + (q[2][0] - q[3][0]) * u, q[3][1] + (q[2][1] - q[3][1]) * u];
+                    return [top[0] + (bot[0] - top[0]) * v, top[1] + (bot[1] - top[1]) * v];
+                };
+                panelTop.setAttribute('points', pts([at(0.17, 0.07), at(0.83, 0.07), at(0.83, 0.42), at(0.17, 0.42)]));
+                panelBottom.setAttribute('points', pts([at(0.17, 0.52), at(0.83, 0.52), at(0.83, 0.93), at(0.17, 0.93)]));
+                const k = at(0.86, 0.5);
+                knob.setAttribute('cx', k[0]);
+                knob.setAttribute('cy', k[1]);
+
+                // 4. 光透出來
+                const light = seg(p, 0.5, 0.95);
+                inside.setAttribute('opacity', easeOut(light));
+                halo.setAttribute('opacity', easeOut(light));
+                halo.setAttribute('rx', 110 + light * 90);
+                halo.setAttribute('ry', 160 + light * 80);
+
+                if (hint) hint.style.opacity = 1 - seg(p, 0.05, 0.15);
+            }
+
+            let ticking = false;
+            function update() {
+                ticking = false;
+                const rect = scene.getBoundingClientRect();
+                const total = rect.height - window.innerHeight;
+                render(clamp(-rect.top / Math.max(total, 1)));
+            }
+            window.addEventListener('scroll', () => {
+                if (!ticking) { ticking = true; requestAnimationFrame(update); }
+            }, { passive: true });
+            window.addEventListener('resize', update);
+            update();
+        })();
     </script>
 </body>
 </html>
