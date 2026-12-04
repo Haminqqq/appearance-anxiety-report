@@ -1,9 +1,9 @@
 {
-    "name": "NewGame",
-    "short_name": "NewGame",
+    "name": "Shape of Me",
+    "short_name": "Shape of Me",
     "start_url": "index.html",
     "display": "fullscreen",
-    "background_color": "#231F20",
+    "background_color": "#DCD2E5",
     "theme_color": "#000",
     "description": "",
     "icons": [{
