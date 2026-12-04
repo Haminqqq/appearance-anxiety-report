@@ -729,7 +729,7 @@
            大型襯線標題、霧面玻璃卡片、顆粒質感、柔和光暈、膠囊按鈕
            ========================================================= */
         :root {
-            --page-bg: #26211F;          /* 由 JS 隨捲動更新，深→淺 */
+            --page-bg: #1B1E2B;          /* 由 JS 隨捲動更新，深→淺 */
             --on-bg: #F5F0E9;            /* 直接放在背景上的文字顏色 */
             --on-bg-accent: #F2C4C9;     /* 直接放在背景上的點綴色 */
             --ink: #2B2522;
@@ -770,7 +770,7 @@
             background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
         }
 
-        /* 柔和光暈（玫瑰／鼠尾草綠／霧藍） */
+        /* 柔和光暈（玫瑰／薰衣草／蜜桃） */
         body::after {
             content: "";
             position: fixed;
@@ -778,9 +778,9 @@
             pointer-events: none;
             z-index: -1;
             background:
-                radial-gradient(38% 32% at 12% 18%, rgba(196, 116, 126, 0.20), transparent 70%),
-                radial-gradient(34% 30% at 88% 72%, rgba(143, 168, 154, 0.20), transparent 70%),
-                radial-gradient(30% 28% at 72% 12%, rgba(160, 180, 214, 0.16), transparent 70%);
+                radial-gradient(38% 32% at 12% 18%, rgba(232, 160, 170, 0.18), transparent 70%),
+                radial-gradient(34% 30% at 88% 72%, rgba(170, 160, 225, 0.18), transparent 70%),
+                radial-gradient(30% 28% at 72% 12%, rgba(250, 205, 180, 0.14), transparent 70%);
             filter: blur(30px);
         }
 
@@ -2148,23 +2148,43 @@
 
         // 背景顏色隨捲動由深漸漸變淺（以整篇文章的捲動進度計算）
         function initializeScrollEvents() {
-            // 深可可 → 暖灰玫瑰 → 米白，避免中段變成混濁的灰色
-            const stops = [[38, 33, 31], [150, 128, 124], [245, 240, 233]];
+            // 由夜到黎明：深靛藍 → 暮色藍 → 薰衣草 → 晨光粉 → 米白
+            const stops = [
+                [0.00, [27, 30, 43]],     // #1B1E2B
+                [0.35, [62, 69, 102]],    // #3E4566
+                [0.62, [169, 163, 196]],  // #A9A3C4
+                [0.82, [235, 207, 198]],  // #EBCFC6
+                [1.00, [247, 242, 236]]   // #F7F2EC
+            ];
             const root = document.documentElement;
 
-            function mix(a, b, t) {
-                return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+            function colorAt(ratio) {
+                for (let i = 1; i < stops.length; i++) {
+                    const [p1, c1] = stops[i];
+                    const [p0, c0] = stops[i - 1];
+                    if (ratio <= p1) {
+                        const t = (ratio - p0) / (p1 - p0);
+                        return c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+                    }
+                }
+                return stops[stops.length - 1][1];
             }
+
+            // 相對亮度（WCAG），用來決定背景上的文字要用淺色還是深色
+            function luminance([r, g, b]) {
+                const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            }
+            const lightText = luminance([245, 240, 233]);
+            const darkText = luminance([43, 37, 34]);
 
             function updateBackground() {
                 const maxScroll = Math.max(root.scrollHeight - window.innerHeight, 1);
                 const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-                const color = ratio < 0.5
-                    ? mix(stops[0], stops[1], ratio * 2)
-                    : mix(stops[1], stops[2], (ratio - 0.5) * 2);
-                const isLight = ratio > 0.6;
+                const color = colorAt(ratio);
+                const bgLum = luminance(color);
+                const isLight = (bgLum + 0.05) / (darkText + 0.05) > (lightText + 0.05) / (bgLum + 0.05);
                 root.style.setProperty('--page-bg', `rgb(${color.join(',')})`);
-                // 直接放在背景上的文字與點綴色，隨背景深淺切換
                 root.style.setProperty('--on-bg', isLight ? '#2B2522' : '#F5F0E9');
                 root.style.setProperty('--on-bg-accent', isLight ? '#A3555F' : '#F2C4C9');
             }
