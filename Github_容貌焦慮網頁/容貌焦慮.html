@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>打破容貌焦慮的枷鎖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/ScrollMagic.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/1.0.11/pako.min.js"></script>
@@ -720,6 +723,476 @@
             }
         }
 
+        /* =========================================================
+           視覺改版：Editorial + Soft Glass
+           大型襯線標題、霧面玻璃卡片、顆粒質感、柔和光暈、膠囊按鈕
+           ========================================================= */
+        :root {
+            --page-bg: #26211F;          /* 由 JS 隨捲動更新，深→淺 */
+            --on-bg: #F5F0E9;            /* 直接放在背景上的文字顏色 */
+            --on-bg-accent: #F2C4C9;     /* 直接放在背景上的點綴色 */
+            --ink: #2B2522;
+            --ink-body: #4A413C;
+            --ink-muted: #8A7F78;
+            --paper: rgba(252, 249, 245, 0.86);
+            --line: rgba(43, 37, 34, 0.10);
+            --accent: #C4747E;           /* 霧玫瑰 */
+            --accent-deep: #A3555F;
+            --accent-soft: #F5E1E2;
+            --sage: #8FA89A;
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --shadow-soft: 0 1px 2px rgba(30, 24, 22, 0.04), 0 18px 50px -12px rgba(30, 24, 22, 0.22);
+            --serif: 'Noto Serif TC', 'Songti TC', serif;
+            --sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            --latin-italic: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--page-bg);
+            color: var(--on-bg);
+            -webkit-font-smoothing: antialiased;
+            transition: none;
+        }
+
+        ::selection { background: var(--accent-soft); color: var(--ink); }
+
+        /* 顆粒質感 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        }
+
+        /* 柔和光暈（玫瑰／鼠尾草綠／霧藍） */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -10%;
+            pointer-events: none;
+            z-index: -1;
+            background:
+                radial-gradient(38% 32% at 12% 18%, rgba(196, 116, 126, 0.20), transparent 70%),
+                radial-gradient(34% 30% at 88% 72%, rgba(143, 168, 154, 0.20), transparent 70%),
+                radial-gradient(30% 28% at 72% 12%, rgba(160, 180, 214, 0.16), transparent 70%);
+            filter: blur(30px);
+        }
+
+        /* ---------- 開場 ---------- */
+        .game-hint {
+            width: auto;
+            white-space: nowrap;
+            padding: 12px 24px;
+            background: rgba(20, 17, 16, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            transform: translate(-50%, 0);
+        }
+        .game-hint p {
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            font-size: 0.95rem;
+        }
+
+        /* ---------- 章節 ---------- */
+        .chapter-section {
+            padding: 120px 30px 60px;
+        }
+
+        .chapter-title,
+        .chapter-title.sticky {
+            font-family: var(--serif);
+            color: var(--on-bg);
+            text-shadow: none;
+            writing-mode: horizontal-tb;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: opacity 0.5s ease, transform 0.5s ease, color 0.6s ease;
+        }
+        .chapter-no {
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+            color: var(--on-bg-accent);
+            transition: color 0.6s ease;
+        }
+        .chapter-tag {
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.32em;
+            opacity: 0.7;
+        }
+        .chapter-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: 0.02em;
+        }
+
+        /* 寬螢幕：章節標題固定在左側欄 */
+        @media (min-width: 1280px) {
+            .chapter-title,
+            .chapter-title.sticky {
+                position: sticky;
+                top: 110px;
+                height: 0;
+                width: 230px;
+                margin: 0 0 0 max(16px, calc(50% - 360px - 250px));
+                text-align: left;
+                overflow: visible;
+            }
+        }
+
+        /* 較窄螢幕：章節標題置中放在文章上方 */
+        @media (max-width: 1279px) {
+            .chapter-title,
+            .chapter-title.sticky {
+                position: static;
+                margin: 0 auto 120px;
+                text-align: center;
+                align-items: center;
+            }
+            .chapter-name { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+        }
+
+        /* ---------- 文章卡片 ---------- */
+        .content,
+        #story-content {
+            box-sizing: border-box;
+            width: min(720px, 100%);
+            max-width: 720px;
+            margin: 24px auto;
+            padding: 52px 60px 36px;
+            background: var(--paper);
+            backdrop-filter: blur(16px) saturate(1.1);
+            -webkit-backdrop-filter: blur(16px) saturate(1.1);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            color: var(--ink-body);
+            font-size: 1.0625rem;
+        }
+
+        .content p,
+        #story-text p {
+            line-height: 1.95;
+            letter-spacing: 0.02em;
+            margin: 0 0 1.3em;
+        }
+
+        h2 { white-space: normal; }
+
+        .content h2,
+        #story-text h2 {
+            position: static;
+            transform: none;
+            text-shadow: none;
+            white-space: normal;
+            width: auto;
+            text-align: left;
+            margin: 0 0 28px !important;
+            font-family: var(--serif);
+            font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2rem);
+            line-height: 1.4;
+            letter-spacing: 0.02em;
+            color: var(--ink);
+        }
+        .content h2::before,
+        #story-text h2::before {
+            content: "";
+            display: block;
+            width: 36px;
+            height: 3px;
+            border-radius: 3px;
+            background: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        /* 統一內文中帶色的強調字 */
+        .content strong[style*="color"],
+        #story-text strong[style*="color"] {
+            color: var(--accent-deep) !important;
+        }
+        .content strong[style*="3E3E40"],
+        #story-text strong[style*="3E3E40"],
+        .content h2 strong[style],
+        #story-text h2 strong[style] {
+            color: var(--ink) !important;
+        }
+        .content strong[style*="italic"],
+        #story-text strong[style*="italic"] {
+            font-family: var(--serif);
+            font-size: 1.15em;
+            font-weight: 500;
+        }
+
+        /* 重點句：改為引言式 */
+        .highlight-text-bold {
+            display: block;
+            background: none;
+            margin: 32px 0;
+            padding: 4px 0 4px 22px;
+            border-left: 3px solid var(--accent);
+            font-family: var(--serif);
+            font-size: 1.2em;
+            font-weight: 700;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        /* 打字機引言 */
+        .content em[style] { color: var(--accent-deep) !important; font-style: normal; }
+        #typing-text {
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            width: auto;
+            border-right-color: var(--accent);
+        }
+
+        a,
+        #story-text a {
+            color: var(--accent-deep);
+            font-weight: 500;
+            text-decoration: underline;
+            text-decoration-color: rgba(163, 85, 95, 0.35);
+            text-underline-offset: 4px;
+            transition: text-decoration-color 0.2s ease, color 0.2s ease;
+        }
+        a:hover {
+            color: var(--accent);
+            text-decoration-color: currentColor;
+        }
+
+        /* ---------- 圖表 ---------- */
+        #chart-container {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            padding: 24px;
+            margin: 8px 0 28px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: none;
+        }
+        #chart-container p {
+            color: var(--ink-muted) !important;
+            line-height: 1.7;
+            margin: 12px 0 0;
+        }
+
+        /* ---------- 心理測驗 ---------- */
+        #quiz-container {
+            max-width: none;
+            margin: 40px 0 16px;
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            box-shadow: none;
+            color: var(--ink-body);
+        }
+        .custom-title {
+            font-family: var(--serif);
+            font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+            color: var(--ink);
+            margin: 0 0 24px;
+        }
+        #progress-text {
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: var(--ink-muted);
+        }
+        #progress-bar {
+            height: 6px;
+            background: rgba(43, 37, 34, 0.08);
+        }
+        #progress-bar-fill { background: var(--accent); }
+        .question > p {
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 14px;
+        }
+        #quiz-container label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            padding: 12px 18px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        #quiz-container label:hover { border-color: var(--accent); }
+        #quiz-container label:has(input:checked) {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--ink);
+        }
+        #quiz-container input[type="radio"] { accent-color: var(--accent); margin: 0; }
+        #result:empty { display: none; }
+        #result {
+            margin-top: 24px;
+            padding: 18px 22px;
+            background: var(--accent-soft);
+            border-radius: 14px;
+            color: var(--ink);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* ---------- 按鈕 ---------- */
+        button,
+        #back-to-cards {
+            background: var(--ink);
+            color: #F5F0E9;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 30px;
+            font-family: var(--sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        button:hover,
+        #back-to-cards:hover {
+            background: var(--accent-deep);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* ---------- Unity 遊戲 ---------- */
+        .unity-iframe {
+            width: min(720px, 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* ---------- 故事卡片 ---------- */
+        .story-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            max-width: 720px;
+            margin: 40px auto;
+        }
+        .story-card {
+            box-sizing: border-box;
+            width: auto;
+            margin: 0;
+            padding: 32px 24px 28px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            background: var(--paper);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+        }
+        .story-card h3 {
+            font-family: var(--serif);
+            font-size: 1.25rem;
+            line-height: 1.45;
+            color: var(--ink);
+            margin: 0 0 14px;
+        }
+        .story-card p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--ink-body);
+            margin: 0;
+        }
+        .story-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 1px 2px rgba(30, 24, 22, 0.05), 0 28px 60px -14px rgba(30, 24, 22, 0.32);
+        }
+        .highlight-gray {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 16px;
+            background: transparent;
+            border: 1px solid var(--ink);
+            border-radius: 999px;
+            color: var(--ink);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .story-card:hover .highlight-gray {
+            background: var(--ink);
+            color: #F5F0E9;
+        }
+        #story-text h3 { color: var(--accent-deep); }
+
+        /* ---------- 捲動提示 ---------- */
+        #scroll-hint,
+        .scroll-hint {
+            padding: 10px 22px;
+            background: rgba(20, 17, 16, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: #F5F0E9;
+            text-shadow: none;
+        }
+
+        /* ---------- 右側導覽 ---------- */
+        .dot-nav { right: 22px; padding: 0; }
+        .dot-nav li { margin: 0; }
+        .dot {
+            width: 8px;
+            height: 8px;
+            margin: 10px 0;
+            background: rgba(245, 240, 233, 0.55);
+            box-shadow: 0 0 0 1px rgba(43, 37, 34, 0.18);
+            border-radius: 999px;
+            transition: height 0.3s ease, background 0.3s ease;
+        }
+        .dot.active {
+            height: 26px;
+            background: var(--accent);
+            transform: none;
+        }
+
+        /* ---------- 手機 ---------- */
+        @media (max-width: 600px) {
+            .chapter-section { padding: 80px 16px 40px; }
+            .content,
+            #story-content {
+                padding: 36px 22px 22px;
+                border-radius: 22px;
+                font-size: 1rem;
+            }
+            #quiz-container { padding: 22px 16px; }
+            .story-cards { grid-template-columns: 1fr; gap: 14px; }
+            .dot-nav { right: 4px; }
+            .dot { width: 6px; height: 6px; margin: 8px 0; }
+            .dot.active { height: 18px; }
+        }
+
     </style>
     
 </head>
@@ -833,8 +1306,9 @@
     <!-- 第一章 -->
     <div class="chapter-section" id="chapter1">
         <div class="chapter-title">
-            【解構迷思】<br>
-            為何許多人有容貌焦慮？
+            <span class="chapter-no">Chapter 01</span>
+            <span class="chapter-tag">解構迷思</span>
+            <span class="chapter-name">為何許多人有容貌焦慮？</span>
         </div><!-- Sticky 標題 -->
 
 
@@ -1099,7 +1573,11 @@
 
     <!-- 第二章 -->
     <div class="chapter-section" id="chapter2">
-        <div class="chapter-title">【容貌囚徒】<br>我為什麼不好看？</div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 02</span>
+            <span class="chapter-tag">容貌囚徒</span>
+            <span class="chapter-name">我為什麼不好看？</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #A5C4D8;">在意外貌，是天性的使然，還是社會的枷鎖？</strong></h2>
             <p>追求理想外貌，得以讓我們在社會中與他人互動、吸引，並成為自我表達的一種方式，這無疑是人類的天性。然而，隨著時代發展，現代社會不斷強調「容貌」的價值，讓我們陷入無止境的比較與自我懷疑。正如作家 Virginia Woolf 所說：「殺死幻影比殺死現實更難。」理想容貌，似乎正是那個幻影般的野獸，隨著社會環境、文化的餵養而逐漸壯大，也如同無形的枷鎖，禁錮著人們對自我的認知，成為一種難以察覺卻深刻影響的存在。
@@ -1149,7 +1627,11 @@
 
     <!-- 第三章 -->
     <div class="chapter-section" id="chapter3">
-        <div class="chapter-title">【階段差異】<br>容貌焦慮的心境變化</div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 03</span>
+            <span class="chapter-tag">階段差異</span>
+            <span class="chapter-name">容貌焦慮的心境變化</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #A5C4D8;">青春期：不穩定的自我認同</strong></h2>
             <p>在討論容貌焦慮時，青少年是更需要關注的一群，因為在充滿變動與探索的青春期，他們開始透過外界的眼光來確立自身的價值，尤其將容貌視為核心焦點。由於自我認同尚未健全，容易受到媒體、同儕以及家庭的影響。其中，又比其他年齡層更容易受到社群媒體的內容牽動。
@@ -1269,7 +1751,11 @@
 
     <!-- 第四章 -->
      <div class="chapter-section" id="chapter4">
-        <div class="chapter-title">【掙脫枷鎖】<br>容貌焦慮的解方 </div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 04</span>
+            <span class="chapter-tag">掙脫枷鎖</span>
+            <span class="chapter-name">容貌焦慮的解方</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #D7ECFA;">社群媒體角色的重新定義</strong></h2>
             <p>面對社群媒體帶來的種種負面影響，兒福聯盟提出了「數位排毒」的建議，呼籲年輕人減少使用社群媒體，以緩解容貌焦慮。這類建議在網路討論中也屢見不鮮，不少人認為「少看小紅書、不要修圖」即可解決容貌焦慮問題。
@@ -1631,19 +2117,32 @@
 
 
 
+        // 背景顏色隨捲動由深漸漸變淺（以整篇文章的捲動進度計算）
         function initializeScrollEvents() {
-            window.addEventListener('scroll', function() {
-                const scrollPosition = window.scrollY;
-                const scrollRatio = Math.min(scrollPosition / heroHeight, 1);
-        
-                const startColor = [140, 128, 105];
-                const endColor = [243, 230, 204];
-                const newColor = startColor.map((start, index) => {
-                    const end = endColor[index];
-                    return Math.round(start + (end - start) * scrollRatio);
-                });
-                document.body.style.backgroundColor = `rgb(${newColor.join(',')})`;
-            });
+            // 深可可 → 暖灰玫瑰 → 米白，避免中段變成混濁的灰色
+            const stops = [[38, 33, 31], [150, 128, 124], [245, 240, 233]];
+            const root = document.documentElement;
+
+            function mix(a, b, t) {
+                return a.map((v, i) => Math.round(v + (b[i] - v) * t));
+            }
+
+            function updateBackground() {
+                const maxScroll = Math.max(root.scrollHeight - window.innerHeight, 1);
+                const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+                const color = ratio < 0.5
+                    ? mix(stops[0], stops[1], ratio * 2)
+                    : mix(stops[1], stops[2], (ratio - 0.5) * 2);
+                const isLight = ratio > 0.6;
+                root.style.setProperty('--page-bg', `rgb(${color.join(',')})`);
+                // 直接放在背景上的文字與點綴色，隨背景深淺切換
+                root.style.setProperty('--on-bg', isLight ? '#2B2522' : '#F5F0E9');
+                root.style.setProperty('--on-bg-accent', isLight ? '#A3555F' : '#F2C4C9');
+            }
+
+            window.addEventListener('scroll', updateBackground, { passive: true });
+            window.addEventListener('resize', updateBackground);
+            updateBackground();
         }
         
         function initializeChart() {
