@@ -1239,6 +1239,24 @@
             transition: opacity 0.3s ease;
         }
 
+        /* ---------- 開場拼鏡子遊戲：去掉黑邊、整個畫面同色系 ---------- */
+        .hero {
+            height: 100vh;
+            height: 100lvh;          /* 手機瀏覽器工具列收合時也佔滿，不露出下方內容 */
+            background: linear-gradient(180deg, #9E9179 0%, #9A8C75 50%, #968770 100%);
+        }
+        .interactive-game {
+            height: 100%;
+        }
+        /* 遊戲畫面固定 1600×812 的比例，iframe 跟著同比例就不會出現黑邊 */
+        .interactive-game iframe {
+            width: min(100%, calc(100vh * 1600 / 812));
+            width: min(100%, calc(100lvh * 1600 / 812));
+            height: auto;
+            aspect-ratio: 1600 / 812;
+            clip-path: inset(1px 0);  /* 裁掉尺寸取整時可能出現的 1px 黑線 */
+        }
+
         /* ---------- 手機 ---------- */
         @media (max-width: 600px) {
             .chapter-section { padding: 80px 16px 40px; }
