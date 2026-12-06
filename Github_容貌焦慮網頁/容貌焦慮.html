@@ -1797,6 +1797,20 @@
             #story-text h2 + p { font-size: 1.08rem; }
             .content h2::after { margin-top: 18px; }
         }
+        /* ---------- 手機直向：放大拼鏡子遊戲（左右裁掉，只保留中間 1100 寬的範圍） ---------- */
+        @media (orientation: portrait) and (max-width: 900px) {
+            .hero {
+                --game-w: calc(100vw * 1600 / 1100);
+            }
+            .hero .interactive-game {
+                overflow: hidden !important;
+            }
+            .interactive-game iframe {
+                width: calc(100vw * 1600 / 1100);
+                max-width: none;
+                flex: none;
+            }
+        }
     </style>
     
 </head>
