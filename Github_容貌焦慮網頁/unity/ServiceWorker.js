@@ -1,11 +1,11 @@
 // 更新網頁殼時請調高版本號，舊快取會在新版啟用時被清除
-const cacheName = "ShapeOfMe-v2";
+const cacheName = "ShapeOfMe-v3";
 const contentToCache = [
     "Build/ShapeOfMe.loader.js",
     "Build/ShapeOfMe.framework.js",
     "Build/ShapeOfMe.data",
     "Build/ShapeOfMe.wasm",
-    "TemplateData/style.css?v=2"
+    "TemplateData/style.css?v=3"
 
 ];
 
