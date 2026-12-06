@@ -1504,6 +1504,61 @@
             .dot.active { height: 18px; }
         }
 
+        /* ===== 作者資訊 ===== */
+        footer.credits {
+            background: none;
+            font-size: 1rem;
+            max-width: 720px;
+            margin: 72px auto 0;
+            padding: 0 24px 24px;
+            text-align: center;
+            color: var(--ink-body);
+        }
+        .credits__eyebrow {
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 1.25rem;
+            color: var(--accent-deep);
+        }
+        .credits__rule {
+            display: block;
+            width: 40px;
+            height: 2px;
+            margin: 14px auto 28px;
+            border-radius: 2px;
+            background: var(--accent);
+        }
+        .credits__list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px 56px;
+            margin: 0;
+        }
+        .credits__row { display: flex; flex-direction: column; gap: 8px; }
+        .credits dt {
+            font-family: var(--sans);
+            font-size: 0.78rem;
+            letter-spacing: 0.2em;
+            color: var(--ink-body);
+            opacity: 0.7;
+        }
+        .credits dd {
+            margin: 0;
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .credits dd small {
+            display: block;
+            margin-top: 6px;
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            color: var(--ink-body);
+        }
     </style>
     
 </head>
@@ -2166,6 +2221,20 @@
                 要掙脫容貌焦慮的枷鎖，首先需要正確認識它，而不是將「愛美」或自卑情緒過度病態化。同時，容貌焦慮並不僅是個人的問題，它反映了媒體、家庭和同儕等多重管道帶來的社會文化影響。唯有學會與焦慮共存，不讓它掌控生活，才能真正走向內心的平靜。
             </p>
         </div>
+        <footer class="credits" aria-label="作者資訊">
+            <span class="credits__eyebrow">Credits</span>
+            <span class="credits__rule" aria-hidden="true"></span>
+            <dl class="credits__list">
+                <div class="credits__row">
+                    <dt>作者</dt>
+                    <dd>何汶<small>國立台灣大學新聞研究所</small></dd>
+                </div>
+                <div class="credits__row">
+                    <dt>指導教授</dt>
+                    <dd>謝吉隆、蕭富元</dd>
+                </div>
+            </dl>
+        </footer>
         <div class="spacer" style="height: 80px;"></div> <!-- 分隔區域 -->
     </div>
 
