@@ -1296,12 +1296,18 @@
         .hero-content {
             will-change: transform, opacity;
         }
+        /* 遊戲、鏡子、標題用同一組位移與縮放，往下捲時一起移動，不會分離 */
+        .hero {
+            --hero-shift: calc(var(--hero-progress, 0) * 30vh);
+            --hero-scale: calc(1 - var(--hero-progress, 0) * 0.06);
+        }
         .interactive-game {
-            transform: translateY(calc(var(--hero-progress, 0) * 35%)) scale(calc(1 - var(--hero-progress, 0) * 0.06));
+            transform: translateY(var(--hero-shift)) scale(var(--hero-scale));
             opacity: calc(1 - var(--hero-progress, 0) * 0.85);
         }
         .hero-content {
-            transform: translateY(calc(-50% + var(--hero-progress, 0) * 60px));
+            transform: translateY(calc(-50% + var(--hero-shift))) scale(var(--hero-scale));
+            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
         }
         .content.animate {
             transform: translateY(48px);
@@ -1594,7 +1600,7 @@
             z-index: 2;              /* 在遊戲上方、標題下方 */
             width: calc(var(--game-w) * 0.425);   /* 起始大小與遊戲裡的鏡子相同 */
             height: auto;
-            transform: translate(-50%, -50%);
+            transform: translate(-50%, calc(-50% + var(--hero-shift))) scale(var(--hero-scale));
             opacity: 0;
             pointer-events: none;
             filter: drop-shadow(0 18px 40px rgba(40, 30, 20, 0.35));
@@ -1614,7 +1620,7 @@
             letter-spacing: 0.24em;
         }
         @media (prefers-reduced-motion: reduce) {
-            .hero-mirror { transition: opacity 0.4s ease; }
+            .hero-mirror { transition: opacity 0.4s ease; transform: translate(-50%, -50%); }
         }
     </style>
     
