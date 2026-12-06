@@ -1296,18 +1296,19 @@
         .hero-content {
             will-change: transform, opacity;
         }
-        /* 遊戲、鏡子、標題用同一組位移與縮放，往下捲時一起移動，不會分離 */
+        /* 遊戲、鏡子、標題用同一組位移與縮放，往下捲時一起移動，不會分離。
+           不做視差延遲：鏡子跟著頁面一起往上離開視窗，捲動才俐落 */
         .hero {
-            --hero-shift: calc(var(--hero-progress, 0) * 30vh);
-            --hero-scale: calc(1 - var(--hero-progress, 0) * 0.06);
+            --hero-shift: 0px;
+            --hero-scale: 1;
         }
         .interactive-game {
             transform: translateY(var(--hero-shift)) scale(var(--hero-scale));
-            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+            opacity: calc(1 - var(--hero-progress, 0) * 0.4);
         }
         .hero-content {
             transform: translateY(calc(-50% + var(--hero-shift))) scale(var(--hero-scale));
-            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+            opacity: calc(1 - var(--hero-progress, 0) * 0.4);
         }
         .content.animate {
             transform: translateY(48px);
@@ -1607,7 +1608,7 @@
             transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
         }
         .hero-mirror.is-visible {
-            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+            opacity: calc(1 - var(--hero-progress, 0) * 0.4);
             width: max(calc(var(--game-w) * 0.425), var(--mirror-w));
         }
         .hero-content h1 {
@@ -3384,5 +3385,71 @@
         })();
     </script>
     <script src="mirror-puzzle.js?v=4"></script>
+    <script>
+        // ===== 開場與第一章之間「一捲就到位」 =====
+        // 在開場往下捲（滑鼠滾輪、觸控板、鍵盤），頁面自動平順捲到第一章，鏡子隨之往上離開視窗；
+        // 在第一章開頭往上捲，則回到開場。觸控裝置維持原生捲動。
+        (function () {
+            const hero = document.querySelector('.hero');
+            const target = document.getElementById('chapter1');
+            if (!hero || !target) return;
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let animating = false, quietUntil = 0;
+
+            const targetY = () => Math.round(target.getBoundingClientRect().top + window.scrollY);
+            const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+            function glide(to) {
+                const from = window.scrollY, dist = to - from;
+                if (Math.abs(dist) < 2) return;
+                if (reduce) { window.scrollTo({ top: to, behavior: 'instant' }); quietUntil = performance.now() + 400; return; }
+                animating = true;
+                const dur = Math.min(1100, 650 + Math.abs(dist) * 0.35), t0 = performance.now();
+                (function step(now) {
+                    const t = Math.min(1, (now - t0) / dur);
+                    window.scrollTo({ top: from + dist * ease(t), behavior: 'instant' });
+                    if (t < 1) requestAnimationFrame(step);
+                    else { animating = false; quietUntil = performance.now() + 350; }
+                })(t0);
+            }
+
+            // 回傳 1（往下）、-1（往上）或 0（不處理）
+            function decide(dir) {
+                const y = window.scrollY, ty = targetY();
+                if (dir > 0 && y < ty - 2) return 1;
+                if (dir < 0 && y > 2 && y <= ty + 2) return -1;
+                return 0;
+            }
+
+            window.addEventListener('wheel', e => {
+                if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+                const now = performance.now();
+                // 動畫中與剛結束時，吞掉觸控板的慣性捲動，避免又被彈走
+                if (animating || now < quietUntil) {
+                    if (!animating) quietUntil = now + 200;
+                    if (window.scrollY <= targetY() + 2) e.preventDefault();
+                    return;
+                }
+                const go = decide(Math.sign(e.deltaY));
+                if (!go) return;
+                e.preventDefault();
+                glide(go > 0 ? targetY() : 0);
+            }, { passive: false });
+
+            window.addEventListener('keydown', e => {
+                if (e.altKey || e.ctrlKey || e.metaKey) return;
+                const el = document.activeElement;
+                if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+                const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !(e.key === ' ' && e.shiftKey);
+                const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+                if (!down && !up) return;
+                if (animating) { e.preventDefault(); return; }
+                const go = decide(down ? 1 : -1);
+                if (!go) return;
+                e.preventDefault();
+                glide(go > 0 ? targetY() : 0);
+            });
+        })();
+    </script>
 </body>
 </html>
