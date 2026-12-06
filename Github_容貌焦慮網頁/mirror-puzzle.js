@@ -19,12 +19,12 @@
 
     // id, 圖檔尺寸, 起始位置, 目標位置, 圖片相對位置, 拼好後的前後順序, 負面心聲
     const PIECES = [
-        { id: 'F', w: 194, h: 273, start: [480, 140], target: [761, 316.5], off: [3, 4.5], z: 1, text: '我不喜歡自己在照片裡的模樣' },
-        { id: 'D', w: 292, h: 374, start: [372, 392], target: [624, 350.5], off: [0, 0], z: 2, text: '我為什麼不能像別人一樣完美？' },
-        { id: 'A', w: 265, h: 380, start: [392, 655], target: [762, 439.5], off: [0, 0], z: 3, text: '身邊的人都在做醫美，好羨慕' },
-        { id: 'B', w: 316, h: 300, start: [1222, 215], target: [921, 364.5], off: [0, 0], z: 4, text: '我是不是不該出現在這裡' },
-        { id: 'C', w: 148, h: 135, start: [1185, 430], target: [1019, 361.5], off: [0, 0], z: 6, text: '我好害怕別人看到真實的自己' },
-        { id: 'E', w: 241, h: 231, start: [1215, 630], target: [902, 514.5], off: [0, 0], z: 5, text: '同學又在笑我的鼻子很大' }
+        { id: 'F', w: 194, h: 273, start: [332, 284], target: [761, 316.5], off: [3, 4.5], z: 1, text: '我不喜歡自己在照片裡的模樣' },
+        { id: 'D', w: 292, h: 374, start: [1232, 656], target: [624, 350.5], off: [0, 0], z: 2, text: '我為什麼不能像別人一樣完美？' },
+        { id: 'A', w: 265, h: 380, start: [1244, 158], target: [762, 439.5], off: [0, 0], z: 3, text: '身邊的人都在做醫美，好羨慕' },
+        { id: 'B', w: 316, h: 300, start: [386, 692], target: [921, 364.5], off: [0, 0], z: 4, text: '我是不是不該出現在這裡' },
+        { id: 'C', w: 148, h: 135, start: [1010, 80], target: [1019, 361.5], off: [0, 0], z: 6, text: '我好害怕別人看到真實的自己' },
+        { id: 'E', w: 241, h: 231, start: [350, 92], target: [902, 514.5], off: [0, 0], z: 5, text: '同學又在笑我的鼻子很大' }
     ];
 
     let scale = 1;
@@ -93,6 +93,50 @@
         return { left, right, top: 0, bottom: H };
     }
 
+    // ---------- 依碎片實際形狀判斷點到哪一片 ----------
+    const GRID = 4; // 透明度取樣格（世界座標 4px 一格）
+    function buildMask(p) {
+        try {
+            const gw = Math.ceil(p.dw / GRID), gh = Math.ceil(p.dh / GRID);
+            const c = document.createElement('canvas');
+            c.width = gw; c.height = gh;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(p.el.querySelector('img'), 0, 0, gw, gh);
+            const d = ctx.getImageData(0, 0, gw, gh).data;
+            const m = new Uint8Array(gw * gh);
+            for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 60 ? 1 : 0;
+            p.mask = { gw, gh, m };
+        } catch (_) { p.mask = null; }
+    }
+    // 點到碎片圖案的距離（世界座標）；沒有遮罩時用方框距離
+    function distTo(p, wx, wy) {
+        const lx = wx - (p.pos[0] + p.off[0] - p.dw / 2), ly = wy - (p.pos[1] + p.off[1] - p.dh / 2);
+        if (!p.mask) {
+            const dx = Math.max(0, -lx, lx - p.dw), dy = Math.max(0, -ly, ly - p.dh);
+            return Math.hypot(dx, dy);
+        }
+        const { gw, gh, m } = p.mask;
+        const cx = Math.floor(lx / GRID), cy = Math.floor(ly / GRID), r = Math.ceil(HIT / GRID);
+        let best = Infinity;
+        for (let y = Math.max(0, cy - r); y <= Math.min(gh - 1, cy + r); y++) {
+            for (let x = Math.max(0, cx - r); x <= Math.min(gw - 1, cx + r); x++) {
+                if (!m[y * gw + x]) continue;
+                const d = Math.hypot((x + 0.5) * GRID - lx, (y + 0.5) * GRID - ly);
+                if (d < best) best = d;
+            }
+        }
+        return best;
+    }
+    function pickPiece(wx, wy) {
+        let best = null, bd = HIT + GRID;
+        PIECES.forEach(p => {
+            if (p.snapped) return;
+            const d = distTo(p, wx, wy);
+            if (d < bd || (d === bd && best && p.el.style.zIndex > best.el.style.zIndex)) { bd = d; best = p; }
+        });
+        return best;
+    }
+
     function toWorld(e) {
         const r = root.getBoundingClientRect();
         return [(e.clientX - r.left) / scale, (e.clientY - r.top) / scale];
@@ -101,10 +145,13 @@
     // ---------- 拖曳 ----------
     let drag = null;
     function onDown(e, p) {
-        if (done || p.snapped || drag) return;
+        if (done || drag) return;
+        const [wx, wy] = toWorld(e);
+        // 碎片的觸控範圍是方框，彼此可能重疊：改選手指下（或最近）真正有圖案的那片
+        p = pickPiece(wx, wy) || (p.snapped ? null : p);
+        if (!p) return;
         e.preventDefault();
         userActed();
-        const [wx, wy] = toWorld(e);
         drag = { p, dx: p.pos[0] - wx, dy: p.pos[1] - wy, id: e.pointerId };
         p.el.classList.remove('is-settling', 'is-help');
         p.el.classList.add('is-dragging');
@@ -154,7 +201,7 @@
         p.ghost.classList.remove('is-on');
         render(p);
         snappedCount++;
-        showThought(p.text, snappedCount === PIECES.length ? 1600 : 1800);
+        showThought(p.text, snappedCount === PIECES.length ? 2600 : 2800);
         if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
         if (snappedCount === PIECES.length) setTimeout(finish, 1000);
     }
@@ -177,7 +224,7 @@
         setTimeout(() => {
             if (typeof window.showTitleAndHint === 'function') window.showTitleAndHint();
         }, 900);
-        setTimeout(() => { thought.classList.remove('is-on'); }, 600);
+        setTimeout(() => { thought.classList.remove('is-on'); }, 1600);
     }
 
     function skip() {
@@ -283,6 +330,7 @@
 
     // 開場：顯示操作提示、播放兩次示範，之後啟動卡關計時；30 秒後出現「略過遊戲」
     function start() {
+        PIECES.forEach(buildMask);
         window.postMessage('gameLoaded', '*');   // 沿用原本顯示「拖曳碎片來拼合鏡子！」提示的程式
         setTimeout(playDemo, 900);
         setTimeout(playDemo, 5200);
