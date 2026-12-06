@@ -1693,6 +1693,110 @@
         @media (prefers-reduced-motion: reduce) {
             .rotate-hint__icon { animation: none; transform: rotate(-90deg); }
         }
+        /* ===== 內文精緻化：紙感卡片、段落編號、排版細節 ===== */
+        .chapter-section { counter-reset: section; }
+        .content,
+        #story-content {
+            background:
+                radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 60%),
+                linear-gradient(180deg, #FBF8F4 0%, #F6F1EB 100%);
+            border: 1px solid rgba(43, 37, 34, 0.07);
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+                0 1px 2px rgba(20, 16, 14, 0.06),
+                0 30px 70px -30px rgba(20, 16, 14, 0.45);
+            color: #3D3531;
+        }
+        .content { counter-increment: section; }
+
+        /* 標題上方：段落編號 + 細線，取代單純的色條 */
+        .content h2::before {
+            content: counter(section, decimal-leading-zero);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: auto;
+            height: auto;
+            background: none;
+            margin-bottom: 14px;
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-weight: 500;
+            font-size: 1.45rem;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: var(--accent-deep);
+        }
+        .content h2::after {
+            content: "";
+            display: block;
+            width: 100%;
+            height: 1px;
+            margin-top: 22px;
+            background: linear-gradient(90deg, rgba(196, 116, 126, 0.45), rgba(43, 37, 34, 0.08) 40%, rgba(43, 37, 34, 0));
+        }
+        .content h2,
+        #story-text h2 {
+            line-height: 1.45;
+            text-wrap: balance;
+            margin-bottom: 26px !important;
+        }
+
+        /* 內文：兩端對齊、避免最後一行只剩一兩個字 */
+        .content p,
+        #story-text p {
+            font-size: 1.0625rem;
+            line-height: 2;
+            letter-spacing: 0.035em;
+            margin: 0 0 1.5em;
+            text-align: justify;
+            text-justify: inter-character;
+            text-wrap: pretty;
+            hanging-punctuation: allow-end;
+        }
+        .content p:last-child,
+        #story-text p:last-child { margin-bottom: 0.4em; }
+
+        /* 每段第一段為導言，字略大、顏色較深 */
+        .content h2 + p,
+        #story-text h2 + p {
+            font-size: 1.14rem;
+            line-height: 1.95;
+            color: var(--ink);
+        }
+
+        /* 重點字：手寫螢光筆感 */
+        .content p strong:not([style*="italic"]),
+        #story-text p strong:not([style*="italic"]) {
+            font-weight: 700;
+            color: var(--ink);
+            background: linear-gradient(180deg, transparent 60%, rgba(245, 207, 210, 0.85) 60%, rgba(245, 207, 210, 0.85) 92%, transparent 92%);
+            padding: 0 2px;
+            -webkit-box-decoration-break: clone;
+            box-decoration-break: clone;
+        }
+
+        /* 引言：大引號 + 襯線字 */
+        .highlight-text-bold {
+            position: relative;
+            padding: 6px 0 6px 26px;
+            border-left: 2px solid var(--accent);
+            font-size: 1.18em;
+            line-height: 1.8;
+            letter-spacing: 0.03em;
+        }
+
+        ::selection { background: rgba(196, 116, 126, 0.28); color: inherit; }
+
+        @media (max-width: 600px) {
+            .content,
+            #story-content { padding: 34px 24px 26px; }
+            .content p,
+            #story-text p { font-size: 1.02rem; line-height: 1.98; letter-spacing: 0.03em; }
+            .content h2 + p,
+            #story-text h2 + p { font-size: 1.08rem; }
+            .content h2::after { margin-top: 18px; }
+        }
     </style>
     
 </head>
