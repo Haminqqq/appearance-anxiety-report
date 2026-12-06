@@ -154,7 +154,7 @@
         p.ghost.classList.remove('is-on');
         render(p);
         snappedCount++;
-        showThought(p.text, snappedCount === PIECES.length ? 1600 : 1800);
+        showThought(p.text, snappedCount === PIECES.length ? 2600 : 2800);
         if (navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
         if (snappedCount === PIECES.length) setTimeout(finish, 1000);
     }
@@ -177,7 +177,7 @@
         setTimeout(() => {
             if (typeof window.showTitleAndHint === 'function') window.showTitleAndHint();
         }, 900);
-        setTimeout(() => { thought.classList.remove('is-on'); }, 600);
+        setTimeout(() => { thought.classList.remove('is-on'); }, 1600);
     }
 
     function skip() {

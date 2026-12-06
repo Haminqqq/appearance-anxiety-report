@@ -1848,7 +1848,7 @@
             padding: var(--hit, 26px);
             touch-action: none;
             cursor: grab;
-            z-index: 5;
+            z-index: 20; /* 未拼好的碎片在鏡框邊緣之上 */
             will-change: transform;
         }
         .mp__piece img {
@@ -1906,7 +1906,12 @@
             font-weight: 600;
             letter-spacing: 0.08em;
             color: #FFFDF8;
-            text-shadow: 0 2px 18px rgba(30, 20, 10, 0.55);
+            text-shadow:
+                0 0 2px rgba(0, 0, 0, 0.9),
+                0 0 4px rgba(0, 0, 0, 0.85),
+                0 0 10px rgba(0, 0, 0, 0.7),
+                0 0 22px rgba(0, 0, 0, 0.55),
+                0 0 40px rgba(0, 0, 0, 0.35);
             opacity: 0;
             filter: blur(6px);
             transition: opacity 0.6s ease, filter 0.6s ease;
@@ -3378,6 +3383,6 @@
             else if (mq.addListener) mq.addListener(onChange);
         })();
     </script>
-    <script src="mirror-puzzle.js?v=1"></script>
+    <script src="mirror-puzzle.js?v=2"></script>
 </body>
 </html>
