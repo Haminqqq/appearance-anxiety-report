@@ -1248,6 +1248,19 @@
         .interactive-game {
             height: 100%;
         }
+        /* 開場底部漸變到頁面背景色，與第一章自然銜接（在遊戲後方，不會蓋到遊戲） */
+        .hero::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 28%;
+            background: linear-gradient(180deg, rgba(27, 30, 43, 0) 0%, var(--page-bg) 100%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: min(1, calc(var(--hero-progress, 0) * 3)); /* 停在開場時維持全米褐色，開始往下捲才漸變 */
+        }
         /* 遊戲畫面固定 1600×812 的比例，iframe 跟著同比例就不會出現黑邊 */
         .interactive-game iframe {
             width: min(100%, calc(100vh * 1600 / 812));
@@ -1255,6 +1268,31 @@
             height: auto;
             aspect-ratio: 1600 / 812;
             clip-path: inset(1px 0);  /* 裁掉尺寸取整時可能出現的 1px 黑線 */
+        }
+
+        /* ---------- 捲動轉場：開場自然離開、內容平順出現 ---------- */
+        .interactive-game,
+        .hero-content {
+            will-change: transform, opacity;
+        }
+        .interactive-game {
+            transform: translateY(calc(var(--hero-progress, 0) * 35%)) scale(calc(1 - var(--hero-progress, 0) * 0.06));
+            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+        }
+        .hero-content {
+            transform: translateY(calc(-50% + var(--hero-progress, 0) * 60px));
+        }
+        .content.animate {
+            transform: translateY(48px);
+            transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .content.animate.show {
+            transform: translateY(0);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .interactive-game { transform: none; }
+            .hero-content { transform: translateY(-50%); }
+            .content.animate { transform: none; transition: opacity 0.4s ease; }
         }
 
         /* ---------- 手機 ---------- */
@@ -1932,13 +1970,11 @@
         }
     
         // Hero 消失處理
+        // 開場隨捲動自然離開：不再瞬間隱藏，改為依捲動比例淡出並輕微視差
         function handleHeroVisibility(scrollPosition) {
             const hero = document.querySelector('.hero');
-            if (scrollPosition >= window.innerHeight * 0.01) {
-                hero.classList.add('hidden');
-            } else {
-                hero.classList.remove('hidden');
-            }
+            const progress = Math.min(Math.max(scrollPosition / hero.offsetHeight, 0), 1);
+            hero.style.setProperty('--hero-progress', progress.toFixed(3));
         }
     
         // 章節顯示邏輯
