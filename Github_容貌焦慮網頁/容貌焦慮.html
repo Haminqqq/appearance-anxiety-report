@@ -4,10 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>打破容貌焦慮的枷鎖</title>
-    <script src="unity/Build/ShapeOfMe.loader.js"></script>
-    <script>
-        var unityInstance = UnityLoader.instantiate("unity-canvas", "unity/Build/ShapeOfMe.data");
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ScrollMagic/2.0.7/ScrollMagic.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/1.0.11/pako.min.js"></script>
@@ -25,52 +24,21 @@
             heroContent.style.display = 'block';
             heroContent.classList.add('fade-in');
 
-            // 將 h1 和 p 的透明度設置為 1，並添加淡入效果
+            // 標題由模糊變清晰、微微上浮淡入（副標題稍晚出現，見 CSS transition-delay）
             setTimeout(() => {
-                h1.style.opacity = '1';  
+                heroContent.classList.add('is-visible');
+                h1.style.opacity = '1';
                 p.style.opacity = '1';
-            }, 1000);  // 1000 毫秒後觸發淡入
+            }, 600);
 
-            // 延遲顯示提示文字，並添加閃爍效果的 class
+            // 標題出現後再顯示捲動提示
             setTimeout(() => {
                 hint.style.display = 'block';
                 hint.classList.add('fade-in-out');
-            }, 1000); // 1秒後顯示提示文字
+            }, 2800);
            
         }
-        function allowManualScroll() {
-            // 確保滾動可用，允許用戶手動滾動
-            document.body.style.overflow = 'auto';  // 設置 body 可以滾動
-            
-            // 淡入顯示內容區域
-            setTimeout(() => {
-                const content = document.querySelector('.content');
-                if (content) {
-                    content.style.opacity = '1';  // 設置內容透明度為可見
-                }
-            }, 500);
-        }
 
-        // 禁用頁面垂直滾動，直到遊戲結束
-        document.body.style.overflowY = 'hidden';
-
-        // 當遊戲結束時恢復滾動
-        function enableScroll() {
-            document.body.style.overflowY = 'auto';  // 允許整個頁面滾動
-        }
-
-        // 監聽遊戲結束的訊息
-        window.addEventListener('message', (event) => {
-            if (event.data === 'gameOver') {
-                enableScroll();  // 遊戲結束時允許滾動
-            }
-        });
-
-        // 當在 iframe 上滾動時，將事件傳遞給父頁面
-        iframe.contentWindow.addEventListener('wheel', (event) => {
-            event.preventDefault(); // 禁止 iframe 自己的滾動
-            window.scrollBy(0, event.deltaY); // 傳遞滾動事件到頁面
-        });
 
     </script>
     
@@ -460,7 +428,8 @@
         /* 這是針對 Unity 遊戲的專屬 iframe 樣式 */
         .unity-iframe {
             width: 960px;           /* 設置 Unity 遊戲的具體寬度 */
-            height: 540px;          /* 設置 Unity 遊戲的具體高度 */
+            height: auto;           /* 高度依寬度等比例縮放 */
+            aspect-ratio: 16 / 9;   /* 維持 960x540 的比例 */
             margin: 0 auto; /* 水平居中 */
             display: block; /* 設置塊級元素 */
             border: none; /* 無邊框 */
@@ -681,6 +650,629 @@
 
 
 
+
+        /* ===== 手機版 RWD 修正 ===== */
+        @media (max-width: 960px) {
+            /* 章節標題改回橫排，放在文章上方，不再浮動疊在內文上 */
+            .chapter-title,
+            .chapter-title.sticky {
+                writing-mode: horizontal-tb;
+                position: static;
+                margin: 0 0 100px 0;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .chapter-section {
+                padding: 60px 16px 30px 16px;
+            }
+
+            /* 文章白框：佔滿可用寬度，內距算進寬度裡 */
+            .content {
+                width: auto;
+                box-sizing: border-box;
+                padding: 10px 20px;
+                margin: 20px 0;
+            }
+
+            /* 白框上方的小標題允許換行 */
+            .content h2 {
+                white-space: normal;
+                width: 100%;
+                text-align: center;
+            }
+
+            /* 圖表框不超出畫面 */
+            #chart-container {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 12px;
+            }
+
+            /* 故事卡改成上下排 */
+            .story-cards {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+            .story-card {
+                width: 100%;
+                max-width: 340px;
+                box-sizing: border-box;
+                margin: 0;
+            }
+
+            /* 右側導覽圓點縮小並貼齊右邊，避免蓋住內文 */
+            .dot-nav {
+                right: 2px;
+                padding: 4px;
+            }
+            .dot-nav li {
+                margin: 6px 0;
+            }
+            .dot {
+                width: 8px;
+                height: 8px;
+                margin: 6px 0;
+            }
+
+            /* 開場遊戲提示字不要被擠成直排 */
+            .game-hint {
+                width: auto;
+                white-space: nowrap;
+            }
+        }
+
+        /* =========================================================
+           視覺改版：Editorial + Soft Glass
+           大型襯線標題、霧面玻璃卡片、顆粒質感、柔和光暈、膠囊按鈕
+           ========================================================= */
+        :root {
+            --page-bg: #1B1E2B;          /* 由 JS 隨捲動更新，深→淺 */
+            --on-bg: #F5F0E9;            /* 直接放在背景上的文字顏色 */
+            --on-bg-accent: #F2C4C9;     /* 直接放在背景上的點綴色 */
+            --ink: #2B2522;
+            --ink-body: #4A413C;
+            --ink-muted: #8A7F78;
+            --paper: rgba(252, 249, 245, 0.86);
+            --line: rgba(43, 37, 34, 0.10);
+            --accent: #C4747E;           /* 霧玫瑰 */
+            --accent-deep: #A3555F;
+            --accent-soft: #F5E1E2;
+            --sage: #8FA89A;
+            --radius-lg: 28px;
+            --radius-md: 18px;
+            --shadow-soft: 0 1px 2px rgba(30, 24, 22, 0.04), 0 18px 50px -12px rgba(30, 24, 22, 0.22);
+            --serif: 'Noto Serif TC', 'Songti TC', serif;
+            --sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+            --latin-italic: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--page-bg);
+            color: var(--on-bg);
+            -webkit-font-smoothing: antialiased;
+            transition: none;
+        }
+
+        ::selection { background: var(--accent-soft); color: var(--ink); }
+
+        /* 顆粒質感 */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+        }
+
+        /* 柔和光暈（玫瑰／薰衣草／蜜桃） */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: -10%;
+            pointer-events: none;
+            z-index: -1;
+            background:
+                radial-gradient(38% 32% at 12% 18%, rgba(232, 160, 170, 0.18), transparent 70%),
+                radial-gradient(34% 30% at 88% 72%, rgba(170, 160, 225, 0.18), transparent 70%),
+                radial-gradient(30% 28% at 72% 12%, rgba(250, 205, 180, 0.14), transparent 70%);
+            filter: blur(30px);
+        }
+
+        /* ---------- 開場 ---------- */
+        .game-hint {
+            width: auto;
+            white-space: nowrap;
+            padding: 12px 24px;
+            background: rgba(20, 17, 16, 0.55);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            transform: translate(-50%, 0);
+        }
+        .game-hint p {
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            font-size: 0.95rem;
+        }
+
+        /* ---------- 章節 ---------- */
+        .chapter-section {
+            padding: 120px 30px 60px;
+        }
+
+        .chapter-title,
+        .chapter-title.sticky {
+            font-family: var(--serif);
+            color: var(--on-bg);
+            text-shadow: none;
+            writing-mode: horizontal-tb;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: opacity 0.5s ease, transform 0.5s ease, color 0.6s ease;
+        }
+        .chapter-no {
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 1.15rem;
+            letter-spacing: 0.04em;
+            color: var(--on-bg-accent);
+            transition: color 0.6s ease;
+        }
+        .chapter-tag {
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.32em;
+            opacity: 0.7;
+        }
+        .chapter-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: 0.02em;
+        }
+
+        /* 寬螢幕：章節標題固定在左側欄 */
+        @media (min-width: 1280px) {
+            .chapter-title,
+            .chapter-title.sticky {
+                position: sticky;
+                top: 110px;
+                height: 0;
+                width: 230px;
+                margin: 0 0 0 max(16px, calc(50% - 360px - 250px));
+                text-align: left;
+                overflow: visible;
+            }
+        }
+
+        /* 較窄螢幕：章節標題置中放在文章上方 */
+        @media (max-width: 1279px) {
+            .chapter-title,
+            .chapter-title.sticky {
+                position: static;
+                margin: 0 auto 120px;
+                text-align: center;
+                align-items: center;
+            }
+            .chapter-name { font-size: clamp(1.6rem, 5vw, 2.2rem); }
+        }
+
+        /* ---------- 文章卡片 ---------- */
+        .content,
+        #story-content {
+            box-sizing: border-box;
+            width: min(720px, 100%);
+            max-width: 720px;
+            margin: 24px auto;
+            padding: 52px 60px 36px;
+            background: var(--paper);
+            backdrop-filter: blur(16px) saturate(1.1);
+            -webkit-backdrop-filter: blur(16px) saturate(1.1);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            color: var(--ink-body);
+            font-size: 1.0625rem;
+        }
+
+        .content p,
+        #story-text p {
+            line-height: 1.95;
+            letter-spacing: 0.02em;
+            margin: 0 0 1.3em;
+        }
+
+        h2 { white-space: normal; }
+
+        .content h2,
+        #story-text h2 {
+            position: static;
+            transform: none;
+            text-shadow: none;
+            white-space: normal;
+            width: auto;
+            text-align: left;
+            margin: 0 0 28px !important;
+            font-family: var(--serif);
+            font-size: clamp(1.45rem, 1.1rem + 1.1vw, 2rem);
+            line-height: 1.4;
+            letter-spacing: 0.02em;
+            color: var(--ink);
+        }
+        .content h2::before,
+        #story-text h2::before {
+            content: "";
+            display: block;
+            width: 36px;
+            height: 3px;
+            border-radius: 3px;
+            background: var(--accent);
+            margin-bottom: 20px;
+        }
+
+        /* 統一內文中帶色的強調字 */
+        .content strong[style*="color"],
+        #story-text strong[style*="color"] {
+            color: var(--accent-deep) !important;
+        }
+        .content strong[style*="3E3E40"],
+        #story-text strong[style*="3E3E40"],
+        .content h2 strong[style],
+        #story-text h2 strong[style] {
+            color: var(--ink) !important;
+        }
+        .content strong[style*="italic"],
+        #story-text strong[style*="italic"] {
+            font-family: var(--serif);
+            font-size: 1.15em;
+            font-weight: 500;
+        }
+
+        /* 重點句：改為引言式 */
+        .highlight-text-bold {
+            display: block;
+            background: none;
+            margin: 32px 0;
+            padding: 4px 0 4px 22px;
+            border-left: 3px solid var(--accent);
+            font-family: var(--serif);
+            font-size: 1.2em;
+            font-weight: 700;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        /* 打字機引言 */
+        .content em[style] { color: var(--accent-deep) !important; font-style: normal; }
+        #typing-text {
+            font-family: var(--serif);
+            font-size: 1.15rem;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            width: auto;
+            border-right-color: var(--accent);
+        }
+
+        a,
+        #story-text a {
+            color: var(--accent-deep);
+            font-weight: 500;
+            text-decoration: underline;
+            text-decoration-color: rgba(163, 85, 95, 0.35);
+            text-underline-offset: 4px;
+            transition: text-decoration-color 0.2s ease, color 0.2s ease;
+        }
+        a:hover {
+            color: var(--accent);
+            text-decoration-color: currentColor;
+        }
+
+        /* ---------- 圖表 ---------- */
+        #chart-container {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 100%;
+            padding: 24px;
+            margin: 8px 0 28px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid var(--line);
+            border-radius: var(--radius-md);
+            box-shadow: none;
+        }
+        #chart-container p {
+            color: var(--ink-muted) !important;
+            line-height: 1.7;
+            margin: 12px 0 0;
+        }
+
+        /* ---------- 心理測驗 ---------- */
+        #quiz-container {
+            max-width: none;
+            margin: 40px 0 16px;
+            padding: 32px;
+            background: rgba(255, 255, 255, 0.65);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            box-shadow: none;
+            color: var(--ink-body);
+        }
+        .custom-title {
+            font-family: var(--serif);
+            font-size: clamp(1.25rem, 1rem + 0.8vw, 1.6rem);
+            color: var(--ink);
+            margin: 0 0 24px;
+        }
+        #progress-text {
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: var(--ink-muted);
+        }
+        #progress-bar {
+            height: 6px;
+            background: rgba(43, 37, 34, 0.08);
+        }
+        #progress-bar-fill { background: var(--accent); }
+        .question > p {
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 14px;
+        }
+        #quiz-container label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            padding: 12px 18px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        #quiz-container label:hover { border-color: var(--accent); }
+        #quiz-container label:has(input:checked) {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--ink);
+        }
+        #quiz-container input[type="radio"] { accent-color: var(--accent); margin: 0; }
+        #result:empty { display: none; }
+        #result {
+            margin-top: 24px;
+            padding: 18px 22px;
+            background: var(--accent-soft);
+            border-radius: 14px;
+            color: var(--ink);
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* ---------- 按鈕 ---------- */
+        button,
+        #back-to-cards {
+            background: var(--ink);
+            color: #F5F0E9;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 30px;
+            font-family: var(--sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        button:hover,
+        #back-to-cards:hover {
+            background: var(--accent-deep);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* ---------- Unity 遊戲 ---------- */
+        .unity-iframe {
+            width: min(720px, 100%);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+        }
+
+        /* ---------- 故事卡片 ---------- */
+        .story-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            max-width: 720px;
+            margin: 40px auto;
+        }
+        .story-card {
+            box-sizing: border-box;
+            width: auto;
+            margin: 0;
+            padding: 32px 24px 28px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            background: var(--paper);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            cursor: pointer;
+        }
+        .story-card h3 {
+            font-family: var(--serif);
+            font-size: 1.25rem;
+            line-height: 1.45;
+            color: var(--ink);
+            margin: 0 0 14px;
+        }
+        .story-card p {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: var(--ink-body);
+            margin: 0;
+        }
+        .story-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 1px 2px rgba(30, 24, 22, 0.05), 0 28px 60px -14px rgba(30, 24, 22, 0.32);
+        }
+        .highlight-gray {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 6px 16px;
+            background: transparent;
+            border: 1px solid var(--ink);
+            border-radius: 999px;
+            color: var(--ink);
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .story-card:hover .highlight-gray {
+            background: var(--ink);
+            color: #F5F0E9;
+        }
+        #story-text h3 { color: var(--accent-deep); }
+
+        /* ---------- 捲動提示 ---------- */
+        #scroll-hint,
+        .scroll-hint {
+            padding: 10px 22px;
+            background: rgba(20, 17, 16, 0.5);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            color: #F5F0E9;
+            text-shadow: none;
+        }
+
+        /* ---------- 右側導覽 ---------- */
+        .dot-nav { right: 22px; padding: 0; }
+        .dot-nav li { margin: 0; }
+        .dot {
+            width: 8px;
+            height: 8px;
+            margin: 10px 0;
+            background: rgba(245, 240, 233, 0.55);
+            box-shadow: 0 0 0 1px rgba(43, 37, 34, 0.18);
+            border-radius: 999px;
+            transition: height 0.3s ease, background 0.3s ease;
+        }
+        .dot.active {
+            height: 26px;
+            background: var(--accent);
+            transform: none;
+        }
+
+        /* ---------- 開場大標題（拼完鏡子後淡入） ---------- */
+        .hero-content h1,
+        .hero-content p {
+            transform: translateY(18px);
+            filter: blur(10px);
+            transition: opacity 1.8s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1), filter 1.8s ease;
+        }
+        .hero-content p { transition-delay: 0.5s; }
+        .hero-content.is-visible h1,
+        .hero-content.is-visible p {
+            transform: none;
+            filter: none;
+        }
+        .hero-content h1 {
+            font-family: var(--serif);
+            font-weight: 700;
+            font-size: clamp(1.9rem, 6vw, 4.5rem);
+            letter-spacing: 0.08em;
+            text-shadow: 0 2px 30px rgba(0, 0, 0, 0.55), 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+        .hero-content p {
+            margin-top: 14px;
+            font-size: clamp(0.8rem, 2.4vw, 1.15rem);
+            font-weight: 500;
+            letter-spacing: 0.3em;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        /* ---------- 鎖鏈斷裂、門打開的動畫 ---------- */
+        #door-scene {
+            position: relative;
+            height: 320vh;           /* 捲動距離：越高動畫越慢 */
+        }
+        .door-stage {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        #door-svg {
+            width: min(440px, 80vw);
+            max-height: 78vh;
+            height: auto;
+            overflow: visible;
+        }
+        .door-hint {
+            margin-top: 8px;
+            padding: 10px 22px;
+            border-radius: 999px;
+            background: rgba(20, 17, 16, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #F5F0E9;
+            font-size: 0.85rem;
+            letter-spacing: 0.12em;
+            transition: opacity 0.3s ease;
+        }
+
+        /* ---------- 開場拼鏡子遊戲：去掉黑邊、整個畫面同色系 ---------- */
+        .hero {
+            height: 100vh;
+            height: 100lvh;          /* 手機瀏覽器工具列收合時也佔滿，不露出下方內容 */
+            background: linear-gradient(180deg, #9E9179 0%, #9A8C75 50%, #968770 100%);
+        }
+        .interactive-game {
+            height: 100%;
+        }
+        /* 遊戲畫面固定 1600×812 的比例，iframe 跟著同比例就不會出現黑邊 */
+        .interactive-game iframe {
+            width: min(100%, calc(100vh * 1600 / 812));
+            width: min(100%, calc(100lvh * 1600 / 812));
+            height: auto;
+            aspect-ratio: 1600 / 812;
+            clip-path: inset(1px 0);  /* 裁掉尺寸取整時可能出現的 1px 黑線 */
+        }
+
+        /* ---------- 手機 ---------- */
+        @media (max-width: 600px) {
+            .chapter-section { padding: 80px 16px 40px; }
+            .content,
+            #story-content {
+                padding: 36px 22px 22px;
+                border-radius: 22px;
+                font-size: 1rem;
+            }
+            #quiz-container { padding: 22px 16px; }
+            .story-cards { grid-template-columns: 1fr; gap: 14px; }
+            .dot-nav { right: 4px; }
+            .dot { width: 6px; height: 6px; margin: 8px 0; }
+            .dot.active { height: 18px; }
+        }
+
     </style>
     
 </head>
@@ -747,18 +1339,6 @@
                 let hasShownHint = false;
                 const iframes = document.querySelectorAll('iframe, .unity-iframe');
 
-                // 當遊戲結束時恢復滾動
-                function enableScroll() {
-                    document.body.style.overflowY = 'auto';
-                }
-
-                // 監聽遊戲結束的訊息
-                window.addEventListener('message', (event) => {
-                    if (event.data === 'gameOver') {
-                        enableScroll();
-                    }
-                });
-
                 // 當在 iframe 上滾動時，將事件傳遞給父頁面
                 iframes.forEach(iframe => {
                     iframe.contentWindow.addEventListener('wheel', (event) => {
@@ -806,8 +1386,9 @@
     <!-- 第一章 -->
     <div class="chapter-section" id="chapter1">
         <div class="chapter-title">
-            【解構迷思】<br>
-            為何許多人有容貌焦慮？
+            <span class="chapter-no">Chapter 01</span>
+            <span class="chapter-tag">解構迷思</span>
+            <span class="chapter-name">為何許多人有容貌焦慮？</span>
         </div><!-- Sticky 標題 -->
 
 
@@ -1072,7 +1653,11 @@
 
     <!-- 第二章 -->
     <div class="chapter-section" id="chapter2">
-        <div class="chapter-title">【容貌囚徒】<br>我為什麼不好看？</div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 02</span>
+            <span class="chapter-tag">容貌囚徒</span>
+            <span class="chapter-name">我為什麼不好看？</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #A5C4D8;">在意外貌，是天性的使然，還是社會的枷鎖？</strong></h2>
             <p>追求理想外貌，得以讓我們在社會中與他人互動、吸引，並成為自我表達的一種方式，這無疑是人類的天性。然而，隨著時代發展，現代社會不斷強調「容貌」的價值，讓我們陷入無止境的比較與自我懷疑。正如作家 Virginia Woolf 所說：「殺死幻影比殺死現實更難。」理想容貌，似乎正是那個幻影般的野獸，隨著社會環境、文化的餵養而逐漸壯大，也如同無形的枷鎖，禁錮著人們對自我的認知，成為一種難以察覺卻深刻影響的存在。
@@ -1122,7 +1707,11 @@
 
     <!-- 第三章 -->
     <div class="chapter-section" id="chapter3">
-        <div class="chapter-title">【階段差異】<br>容貌焦慮的心境變化</div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 03</span>
+            <span class="chapter-tag">階段差異</span>
+            <span class="chapter-name">容貌焦慮的心境變化</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #A5C4D8;">青春期：不穩定的自我認同</strong></h2>
             <p>在討論容貌焦慮時，青少年是更需要關注的一群，因為在充滿變動與探索的青春期，他們開始透過外界的眼光來確立自身的價值，尤其將容貌視為核心焦點。由於自我認同尚未健全，容易受到媒體、同儕以及家庭的影響。其中，又比其他年齡層更容易受到社群媒體的內容牽動。
@@ -1229,20 +1818,21 @@
         </div>
     </div>
 
-    <section id="trigger-section" style="text-align: center;">
-        <img src="images/test1.png" class="image-switch" id="image1" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test2.png" class="image-switch" id="image2" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test3.png" class="image-switch" id="image3" style="width: 40%; display: none; margin: 0 auto;">
-        <img src="images/test4.png" class="image-switch" id="image4" style="width: 40%; display: none; margin: 0 auto;">
-        
+    <!-- 鎖鏈斷裂、門被打開的捲動動畫（SVG 由下方程式繪製） -->
+    <section id="door-scene" aria-label="插圖動畫：纏住門的鎖鏈斷開，門被打開，光從門後透出">
+        <div class="door-stage">
+            <svg id="door-svg" viewBox="0 0 400 470" role="img" aria-hidden="true"></svg>
+            <div class="door-hint">請繼續往下滾動</div>
+        </div>
     </section>
-    <div id="scroll-hint">請繼續往下滾動</div>
-    <!-- 新增的空白區域，確保足夠高度來觸發滾動效果 -->
-    <section class="empty-section" style="height: 100vh;"></section>
 
     <!-- 第四章 -->
      <div class="chapter-section" id="chapter4">
-        <div class="chapter-title">【掙脫枷鎖】<br>容貌焦慮的解方 </div> <!-- Sticky 標題 -->
+        <div class="chapter-title">
+            <span class="chapter-no">Chapter 04</span>
+            <span class="chapter-tag">掙脫枷鎖</span>
+            <span class="chapter-name">容貌焦慮的解方</span>
+        </div> <!-- Sticky 標題 -->
         <div class="content animate">
             <h2 style="margin-top: 20px;"><strong style="color: #D7ECFA;">社群媒體角色的重新定義</strong></h2>
             <p>面對社群媒體帶來的種種負面影響，兒福聯盟提出了「數位排毒」的建議，呼籲年輕人減少使用社群媒體，以緩解容貌焦慮。這類建議在網路討論中也屢見不鮮，不少人認為「少看小紅書、不要修圖」即可解決容貌焦慮問題。
@@ -1338,7 +1928,6 @@
             // 呼叫各功能處理函數
             handleHeroVisibility(scrollPosition);
             handleChapterVisibility(scrollPosition);
-            handleImageSwitching(scrollPosition);
             handleStickyTitles(scrollPosition);
         }
     
@@ -1414,58 +2003,6 @@
 
 
 
-        //切換圖片
-        function handleImageSwitching(scrollPosition) {
-            const triggerSection = document.getElementById('trigger-section');
-            const images = document.querySelectorAll('.image-switch');
-            const sectionTop = triggerSection.getBoundingClientRect().top + window.scrollY;
-            const sectionHeight = triggerSection.offsetHeight;
-            const hintText = document.getElementById('scroll-hint'); // 提示文字元素
-
-            // 定義每張圖片顯示的滾動觸發點
-            const triggerPoints = [
-                sectionTop,
-                sectionTop + sectionHeight / 4,
-                sectionTop + (sectionHeight / 4) * 2,
-                sectionTop + (sectionHeight / 4) * 3
-            ];
-
-            let isFirstImageFullyVisible = false; // 用於追蹤第一張圖片是否完全可見
-            images.forEach((img, index) => {
-                const rect = img.getBoundingClientRect();
-                const isFullyVisible = rect.top >= 0 && rect.bottom <= window.innerHeight; // 圖片是否完全可見
-                const isVisible = scrollPosition >= triggerPoints[index] && (index === images.length - 1 || scrollPosition < triggerPoints[index + 1]);
-
-                // 控制每張圖片的顯示/隱藏
-                if (isVisible) {
-                    img.style.display = 'block';
-
-                    if (index === 0 && isFullyVisible) {
-                        isFirstImageFullyVisible = true; // 更新第一張圖片完全可見狀態
-                    }
-                } else {
-                    img.style.display = 'none';
-                }
-            });
-
-            // 顯示或隱藏提示文字
-            if (isFirstImageFullyVisible) {
-                hintText.style.display = 'block';
-            } else {
-                hintText.style.display = 'none';
-            }
-
-            // 處理最後一張圖片的淡出效果
-            const lastImage = images[images.length - 1];
-            const lastTriggerPoint = triggerPoints[triggerPoints.length - 1];
-            const fadeOutTrigger = lastTriggerPoint + sectionHeight / 4;
-
-            if (scrollPosition >= fadeOutTrigger) {
-                lastImage.classList.add('hidden'); // 添加隱藏類
-            } else {
-                lastImage.classList.remove('hidden'); // 移除隱藏類
-            }
-        }
 
     
 
@@ -1604,19 +2141,52 @@
 
 
 
+        // 背景顏色隨捲動由深漸漸變淺（以整篇文章的捲動進度計算）
         function initializeScrollEvents() {
-            window.addEventListener('scroll', function() {
-                const scrollPosition = window.scrollY;
-                const scrollRatio = Math.min(scrollPosition / heroHeight, 1);
-        
-                const startColor = [140, 128, 105];
-                const endColor = [243, 230, 204];
-                const newColor = startColor.map((start, index) => {
-                    const end = endColor[index];
-                    return Math.round(start + (end - start) * scrollRatio);
-                });
-                document.body.style.backgroundColor = `rgb(${newColor.join(',')})`;
-            });
+            // 由夜到黎明：深靛藍 → 暮色藍 → 薰衣草 → 晨光粉 → 米白
+            const stops = [
+                [0.00, [27, 30, 43]],     // #1B1E2B
+                [0.35, [62, 69, 102]],    // #3E4566
+                [0.62, [169, 163, 196]],  // #A9A3C4
+                [0.82, [235, 207, 198]],  // #EBCFC6
+                [1.00, [247, 242, 236]]   // #F7F2EC
+            ];
+            const root = document.documentElement;
+
+            function colorAt(ratio) {
+                for (let i = 1; i < stops.length; i++) {
+                    const [p1, c1] = stops[i];
+                    const [p0, c0] = stops[i - 1];
+                    if (ratio <= p1) {
+                        const t = (ratio - p0) / (p1 - p0);
+                        return c0.map((v, k) => Math.round(v + (c1[k] - v) * t));
+                    }
+                }
+                return stops[stops.length - 1][1];
+            }
+
+            // 相對亮度（WCAG），用來決定背景上的文字要用淺色還是深色
+            function luminance([r, g, b]) {
+                const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+            }
+            const lightText = luminance([245, 240, 233]);
+            const darkText = luminance([43, 37, 34]);
+
+            function updateBackground() {
+                const maxScroll = Math.max(root.scrollHeight - window.innerHeight, 1);
+                const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+                const color = colorAt(ratio);
+                const bgLum = luminance(color);
+                const isLight = (bgLum + 0.05) / (darkText + 0.05) > (lightText + 0.05) / (bgLum + 0.05);
+                root.style.setProperty('--page-bg', `rgb(${color.join(',')})`);
+                root.style.setProperty('--on-bg', isLight ? '#2B2522' : '#F5F0E9');
+                root.style.setProperty('--on-bg-accent', isLight ? '#A3555F' : '#F2C4C9');
+            }
+
+            window.addEventListener('scroll', updateBackground, { passive: true });
+            window.addEventListener('resize', updateBackground);
+            updateBackground();
         }
         
         function initializeChart() {
@@ -1848,6 +2418,193 @@
         });
 
 
+    </script>
+    <script>
+        // ===== 鎖鏈斷裂、門被打開的捲動動畫 =====
+        (function () {
+            const scene = document.getElementById('door-scene');
+            const svg = document.getElementById('door-svg');
+            if (!scene || !svg) return;
+            const NS = 'http://www.w3.org/2000/svg';
+            const INK = '#3A3045';
+
+            function el(tag, attrs, parent) {
+                const node = document.createElementNS(NS, tag);
+                for (const k in attrs) node.setAttribute(k, attrs[k]);
+                (parent || svg).appendChild(node);
+                return node;
+            }
+
+            // 門框與開口位置
+            const F = { x1: 128, x2: 272, y1: 88, y2: 392 };
+            const CX = 200, CY = 236; // 鎖頭與鎖鏈交會點
+
+            // 光暈（門打開後透出的光）
+            const defs = el('defs', {});
+            const rg = el('radialGradient', { id: 'door-glow', cx: '50%', cy: '55%', r: '50%' }, defs);
+            el('stop', { offset: '0%', 'stop-color': '#FFF4E2', 'stop-opacity': '1' }, rg);
+            el('stop', { offset: '55%', 'stop-color': '#FFD9C2', 'stop-opacity': '0.55' }, rg);
+            el('stop', { offset: '100%', 'stop-color': '#FFD9C2', 'stop-opacity': '0' }, rg);
+            const lg = el('linearGradient', { id: 'door-inside', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+            el('stop', { offset: '0%', 'stop-color': '#FFF8EC' }, lg);
+            el('stop', { offset: '100%', 'stop-color': '#FFD6BF' }, lg);
+
+            const halo = el('ellipse', { cx: CX, cy: 250, rx: 120, ry: 170, fill: 'url(#door-glow)', opacity: 0 });
+
+            // 門後的空間：先是暗的，打開後被光填滿
+            el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: '#4A4160' });
+            const inside = el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: 'url(#door-inside)', opacity: 0 });
+
+            // 地板線
+            el('line', { x1: 60, y1: F.y2, x2: 340, y2: F.y2, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.35 });
+
+            // 門板（以多邊形模擬透視開門）
+            const doorEdge = el('polygon', { fill: '#E9DFEF', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+            const door = el('polygon', { fill: '#FBF7F2', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+            const panelTop = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
+            const panelBottom = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
+            const knob = el('circle', { r: 5, fill: INK });
+
+            // 門框（畫在門板上方）
+            el('path', {
+                d: `M${F.x1 - 16},${F.y2} V${F.y1 - 16} H${F.x2 + 16} V${F.y2} M${F.x1},${F.y2} V${F.y1} H${F.x2} V${F.y2}`,
+                fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
+            });
+
+            // 鎖鏈：三條穿過中心點，每條在中心斷成兩半
+            const chainsLayer = el('g', {});
+            const chainDefs = [
+                [[92, 128], [308, 344]],
+                [[308, 128], [92, 344]],
+                [[84, CY], [316, CY]]
+            ];
+            const halves = [];
+            function buildHalf(ax, ay, bx, by) {
+                // 從外側固定點 (ax, ay) 畫到中心 (bx, by)
+                const g = el('g', {}, chainsLayer);
+                const len = Math.hypot(bx - ax, by - ay);
+                const ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI;
+                const step = 13;
+                for (let d = 8, i = 0; d < len - 4; d += step, i++) {
+                    const t = d / len;
+                    const x = ax + (bx - ax) * t, y = ay + (by - ay) * t;
+                    // 正面的環（中空）與側面的環（細長實心）交錯，看起來像真的鎖鏈
+                    const side = i % 2 === 1;
+                    el('rect', {
+                        x: x - 10, y: y - (side ? 1.8 : 5.5),
+                        width: 20, height: side ? 3.6 : 11,
+                        rx: side ? 1.8 : 5.5,
+                        transform: `rotate(${ang} ${x} ${y})`,
+                        fill: side ? INK : 'none', stroke: INK, 'stroke-width': side ? 0 : 2.6
+                    }, g);
+                }
+                return { g, ax, ay, dir: bx > ax ? 1 : -1 };
+            }
+            chainDefs.forEach(([a, b]) => {
+                halves.push(buildHalf(a[0], a[1], CX, CY));
+                halves.push(buildHalf(b[0], b[1], CX, CY));
+            });
+
+            // 鎖頭
+            const lock = el('g', {});
+            el('path', { d: `M${CX - 11},${CY + 4} V${CY - 6} a11,11 0 0 1 22,0 V${CY + 4}`, fill: 'none', stroke: INK, 'stroke-width': 4, 'stroke-linecap': 'round' }, lock);
+            el('rect', { x: CX - 17, y: CY + 2, width: 34, height: 28, rx: 6, fill: '#FBF7F2', stroke: INK, 'stroke-width': 3 }, lock);
+            el('circle', { cx: CX, cy: CY + 13, r: 3.6, fill: INK }, lock);
+            el('rect', { x: CX - 1.4, y: CY + 14, width: 2.8, height: 8, rx: 1.4, fill: INK }, lock);
+
+            // 碎片
+            const shards = [];
+            for (let i = 0; i < 9; i++) {
+                const a = (i / 9) * Math.PI * 2 + 0.3;
+                const s = 4 + (i % 3) * 2.5;
+                const poly = el('polygon', {
+                    points: `0,${-s} ${s * 0.8},${s * 0.6} ${-s * 0.7},${s * 0.4}`,
+                    fill: i % 2 ? '#FBF7F2' : '#E9DFEF', stroke: INK, 'stroke-width': 1.4, opacity: 0
+                });
+                shards.push({ poly, a, dist: 90 + (i % 4) * 28 });
+            }
+
+            const hint = scene.querySelector('.door-hint');
+            const clamp = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+            const seg = (p, a, b) => clamp((p - a) / (b - a));
+            const easeOut = t => 1 - Math.pow(1 - t, 3);
+            const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            const pts = arr => arr.map(p => p.join(',')).join(' ');
+
+            function render(p) {
+                // 1. 掙扎：鎖鏈微微震動
+                const strain = seg(p, 0.08, 0.26);
+                const shake = strain > 0 && strain < 1 ? Math.sin(p * 900) * 2.2 * strain : 0;
+
+                // 2. 斷裂：鎖鏈兩半各自垂落、淡出
+                const brk = easeOut(seg(p, 0.26, 0.46));
+                halves.forEach(h => {
+                    const rot = h.dir * 62 * brk;
+                    h.g.setAttribute('transform', `translate(${shake},${shake * 0.5}) rotate(${rot} ${h.ax} ${h.ay})`);
+                    h.g.setAttribute('opacity', 1 - seg(p, 0.36, 0.52));
+                });
+
+                // 鎖頭掉落
+                const fall = seg(p, 0.27, 0.48);
+                lock.setAttribute('transform', `translate(${shake + fall * 14},${fall * fall * 150}) rotate(${fall * 38} ${CX} ${CY + 15})`);
+                lock.setAttribute('opacity', 1 - seg(p, 0.42, 0.5));
+
+                // 碎片飛散
+                const burst = seg(p, 0.27, 0.45);
+                shards.forEach((s, i) => {
+                    const d = easeOut(burst) * s.dist;
+                    const x = CX + Math.cos(s.a) * d;
+                    const y = CY + Math.sin(s.a) * d + burst * burst * 40;
+                    s.poly.setAttribute('transform', `translate(${x},${y}) rotate(${burst * 220 * (i % 2 ? 1 : -1)})`);
+                    s.poly.setAttribute('opacity', burst > 0 && burst < 1 ? 1 - burst : 0);
+                });
+
+                // 3. 開門
+                const open = easeInOut(seg(p, 0.48, 0.86));
+                const th = open * 72 * Math.PI / 180;
+                const w = F.x2 - F.x1;
+                const fx = F.x1 + w * Math.cos(th);
+                const dy = 26 * Math.sin(th);
+                const q = [[F.x1, F.y1], [fx, F.y1 - dy], [fx, F.y2 + dy * 0.5], [F.x1, F.y2]];
+                door.setAttribute('points', pts(q));
+                // 門的厚度
+                const t = 7 * Math.sin(th);
+                doorEdge.setAttribute('points', pts([[fx, F.y1 - dy], [fx + t, F.y1 - dy + 3], [fx + t, F.y2 + dy * 0.5 - 2], [fx, F.y2 + dy * 0.5]]));
+                // 門板上的裝飾框（在四邊形上取點）
+                const at = (u, v) => {
+                    const top = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u];
+                    const bot = [q[3][0] + (q[2][0] - q[3][0]) * u, q[3][1] + (q[2][1] - q[3][1]) * u];
+                    return [top[0] + (bot[0] - top[0]) * v, top[1] + (bot[1] - top[1]) * v];
+                };
+                panelTop.setAttribute('points', pts([at(0.17, 0.07), at(0.83, 0.07), at(0.83, 0.42), at(0.17, 0.42)]));
+                panelBottom.setAttribute('points', pts([at(0.17, 0.52), at(0.83, 0.52), at(0.83, 0.93), at(0.17, 0.93)]));
+                const k = at(0.86, 0.5);
+                knob.setAttribute('cx', k[0]);
+                knob.setAttribute('cy', k[1]);
+
+                // 4. 光透出來
+                const light = seg(p, 0.5, 0.95);
+                inside.setAttribute('opacity', easeOut(light));
+                halo.setAttribute('opacity', easeOut(light));
+                halo.setAttribute('rx', 110 + light * 90);
+                halo.setAttribute('ry', 160 + light * 80);
+
+                if (hint) hint.style.opacity = 1 - seg(p, 0.05, 0.15);
+            }
+
+            let ticking = false;
+            function update() {
+                ticking = false;
+                const rect = scene.getBoundingClientRect();
+                const total = rect.height - window.innerHeight;
+                render(clamp(-rect.top / Math.max(total, 1)));
+            }
+            window.addEventListener('scroll', () => {
+                if (!ticking) { ticking = true; requestAnimationFrame(update); }
+            }, { passive: true });
+            window.addEventListener('resize', update);
+            update();
+        })();
     </script>
 </body>
 </html>
