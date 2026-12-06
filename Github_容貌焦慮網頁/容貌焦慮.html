@@ -24,6 +24,10 @@
             heroContent.style.display = 'block';
             heroContent.classList.add('fade-in');
 
+            // 拼好的鏡子放大，讓標題落在鏡面裡
+            const mirror = document.querySelector('.hero-mirror');
+            if (mirror) requestAnimationFrame(() => mirror.classList.add('is-visible'));
+
             // 標題由模糊變清晰、微微上浮淡入（副標題稍晚出現，見 CSS transition-delay）
             setTimeout(() => {
                 heroContent.classList.add('is-visible');
@@ -1576,6 +1580,42 @@
             letter-spacing: 0.06em;
             color: var(--ink-body);
         }
+        /* ---------- 開場：拼好的鏡子放大，標題放在鏡面內 ---------- */
+        .hero {
+            --game-w: min(100vw, calc(100vh * 1600 / 812));
+            --game-w: min(100vw, calc(100lvh * 1600 / 812));
+            --mirror-w: min(94vw, 880px, 125vh);
+            --mirror-w: min(94vw, 880px, 125lvh);
+        }
+        .hero-mirror {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            z-index: 2;              /* 在遊戲上方、標題下方 */
+            width: calc(var(--game-w) * 0.425);   /* 起始大小與遊戲裡的鏡子相同 */
+            height: auto;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            pointer-events: none;
+            filter: drop-shadow(0 18px 40px rgba(40, 30, 20, 0.35));
+            transition: width 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+        }
+        .hero-mirror.is-visible {
+            opacity: calc(1 - var(--hero-progress, 0) * 0.85);
+            width: max(calc(var(--game-w) * 0.425), var(--mirror-w));
+        }
+        .hero-content h1 {
+            font-size: calc(var(--mirror-w) * 0.072);
+            letter-spacing: 0.06em;
+        }
+        .hero-content p {
+            margin-top: calc(var(--mirror-w) * 0.03);
+            font-size: calc(var(--mirror-w) * 0.03);
+            letter-spacing: 0.24em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .hero-mirror { transition: opacity 0.4s ease; }
+        }
     </style>
     
 </head>
@@ -1673,6 +1713,7 @@
     
     <div class="hero">
     
+        <img class="hero-mirror" src="images/hero-mirror.webp" alt="" aria-hidden="true">
         <div class="hero-content">
             <h1>打破容貌焦慮的枷鎖</h1>
             <p>從釐清迷思到跳脫焦慮的指南</p>
