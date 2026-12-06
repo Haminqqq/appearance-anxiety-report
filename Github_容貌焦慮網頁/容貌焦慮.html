@@ -1811,6 +1811,25 @@
                 flex: none;
             }
         }
+        /* 不支援 WebGL2 時：不載入遊戲，直接顯示鏡子和標題，並附上說明 */
+        .no-webgl2 .game-hint { display: none !important; }
+        .webgl-note {
+            display: none;
+            position: absolute;
+            left: 50%;
+            bottom: 88px;
+            transform: translateX(-50%);
+            z-index: 11;
+            width: min(90vw, 460px);
+            text-align: center;
+            font-family: var(--sans);
+            font-size: 0.82rem;
+            line-height: 1.7;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.85);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+        }
+        .no-webgl2 .hero .webgl-note { display: block; opacity: 1; filter: none; margin: 0; font-size: 0.82rem; }
     </style>
     
 </head>
@@ -1914,9 +1933,30 @@
             <p>從釐清迷思到跳脫焦慮的指南</p>
         </div>
         <div class="interactive-game" style="overflow: auto;"> 
-            <iframe src="godot-game/mirror-game.html"></iframe> <!-- 插入 Godot 遊戲 -->
+            <iframe id="mirror-game" data-src="godot-game/mirror-game.html" title="拼鏡子互動遊戲"></iframe> <!-- 插入 Godot 遊戲 -->
+            <script>
+                // 先確認瀏覽器支援 WebGL2（Godot 必需）；不支援就略過遊戲，直接顯示拼好的鏡子與標題
+                (function () {
+                    var frame = document.getElementById('mirror-game');
+                    var ok = false;
+                    try {
+                        var c = document.createElement('canvas');
+                        ok = !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+                    } catch (e) { ok = false; }
+                    if (ok) {
+                        frame.src = frame.getAttribute('data-src');
+                        return;
+                    }
+                    frame.remove();
+                    document.documentElement.classList.add('no-webgl2');
+                    window.addEventListener('DOMContentLoaded', function () {
+                        if (typeof showTitleAndHint === 'function') showTitleAndHint();
+                    });
+                })();
+            </script>
         </div>
         <div class="scroll-hint">向下滾動以繼續閱讀</div>
+        <p class="webgl-note">你的瀏覽器目前無法執行拼鏡子互動遊戲（需要 WebGL2）。<br>可在瀏覽器設定開啟「硬體加速」後重新整理。</p>
         <div class="game-hint" id="game-hint">
             <p>拖曳碎片來拼合鏡子！</p>
         </div>
