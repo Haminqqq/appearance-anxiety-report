@@ -1811,25 +1811,142 @@
                 flex: none;
             }
         }
-        /* 不支援 WebGL2 時：不載入遊戲，直接顯示鏡子和標題，並附上說明 */
-        .no-webgl2 .game-hint { display: none !important; }
-        .webgl-note {
-            display: none;
+        /* ===== 開場拼鏡子（網頁版） ===== */
+        .mp {
+            position: relative;
+            flex: none;
+            width: var(--game-w);
+            aspect-ratio: 1600 / 812;
+            --s: 1;                       /* 由 JS 設定：畫面寬 / 1600 */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .mp__world {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1600px;
+            height: 812px;
+            transform: scale(var(--s));
+            transform-origin: 0 0;
+        }
+        .mp__world img { -webkit-user-drag: none; }
+        .mp__tray,
+        .mp__rim {
+            position: absolute;
+            pointer-events: none;
+            transition: opacity 1s ease;
+        }
+        .mp__tray { left: 502.9px; top: 200.63px; width: 572.72px; height: 400.53px; }
+        .mp__rim  { left: 491.62px; top: 193.63px; width: 605.10px; height: 434.56px; z-index: 10; }
+        .mp__piece {
+            position: absolute;
+            left: 0;
+            top: 0;
+            box-sizing: content-box;
+            padding: var(--hit, 26px);
+            touch-action: none;
+            cursor: grab;
+            z-index: 5;
+            will-change: transform;
+        }
+        .mp__piece img {
+            display: block;
+            pointer-events: none;
+            filter: drop-shadow(0 10px 14px rgba(40, 30, 20, 0.28));
+            transition: filter 0.3s ease, opacity 1.2s ease;
+        }
+        .mp__piece.is-dragging { cursor: grabbing; z-index: 30; }
+        .mp__piece.is-dragging img { filter: drop-shadow(0 22px 26px rgba(40, 30, 20, 0.38)); }
+        .mp__piece.is-snapped { cursor: default; pointer-events: none; }
+        .mp__piece.is-snapped img { filter: none; }
+        .mp__piece.is-settling { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+        /* 卡關提示：碎片呼吸發光 */
+        .mp__piece.is-help img { animation: mp-glow 1.4s ease-in-out infinite; }
+        @keyframes mp-glow {
+            0%, 100% { filter: drop-shadow(0 0 0 rgba(255, 244, 214, 0)) drop-shadow(0 10px 14px rgba(40, 30, 20, 0.28)); }
+            50% { filter: drop-shadow(0 0 22px rgba(255, 244, 214, 0.95)) drop-shadow(0 10px 14px rgba(40, 30, 20, 0.28)); }
+        }
+        /* 卡關提示：正確位置出現淡淡的輪廓 */
+        .mp__ghost {
+            position: absolute;
+            left: 0;
+            top: 0;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+        .mp__ghost img { display: block; filter: brightness(1.15) drop-shadow(0 0 10px rgba(255, 244, 214, 0.9)); }
+        .mp__ghost.is-on { animation: mp-ghost 1.6s ease-in-out infinite; }
+        @keyframes mp-ghost { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.5; } }
+        /* 示範用的手 */
+        .mp__hand {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 96px;
+            height: 96px;
+            z-index: 40;
+            pointer-events: none;
+            opacity: 0;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+        }
+        .hero .mp__thought {
             position: absolute;
             left: 50%;
-            bottom: 88px;
+            top: 92px;
             transform: translateX(-50%);
-            z-index: 11;
-            width: min(90vw, 460px);
-            text-align: center;
-            font-family: var(--sans);
-            font-size: 0.82rem;
-            line-height: 1.7;
-            letter-spacing: 0.04em;
-            color: rgba(255, 255, 255, 0.85);
-            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+            margin: 0;
+            z-index: 41;
+            white-space: nowrap;
+            font-family: var(--serif);
+            font-size: 46px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: #FFFDF8;
+            text-shadow: 0 2px 18px rgba(30, 20, 10, 0.55);
+            opacity: 0;
+            filter: blur(6px);
+            transition: opacity 0.6s ease, filter 0.6s ease;
+            pointer-events: none;
         }
-        .no-webgl2 .hero .webgl-note { display: block; opacity: 1; filter: none; margin: 0; font-size: 0.82rem; }
+        .hero .mp__thought.is-on { opacity: 1; filter: none; }
+        .mp__skip {
+            position: absolute;
+            right: 16px;
+            bottom: 16px;
+            z-index: 50;
+            padding: 8px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(20, 17, 16, 0.35);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .mp__skip.is-on { opacity: 1; pointer-events: auto; }
+        .mp.is-done .mp__tray,
+        .mp.is-done .mp__rim { opacity: 0; }
+        .mp.is-done .mp__piece img { opacity: 0; }
+        .mp.is-done .mp__skip { opacity: 0; pointer-events: none; }
+        /* 手機直向放大時，略過按鈕放在畫面右下角，不被裁掉 */
+        @media (orientation: portrait) and (max-width: 900px) {
+            .mp__skip { position: fixed; right: 50%; transform: translateX(50%); bottom: calc(24px + env(safe-area-inset-bottom)); }
+            .hero .mp__thought { font-size: 56px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .mp__piece.is-help img, .mp__ghost.is-on { animation: none; }
+            .mp__ghost.is-on { opacity: 0.35; }
+        }
     </style>
     
 </head>
@@ -1932,31 +2049,22 @@
             <h1>打破容貌焦慮的枷鎖</h1>
             <p>從釐清迷思到跳脫焦慮的指南</p>
         </div>
-        <div class="interactive-game" style="overflow: auto;"> 
-            <iframe id="mirror-game" data-src="godot-game/mirror-game.html" title="拼鏡子互動遊戲"></iframe> <!-- 插入 Godot 遊戲 -->
-            <script>
-                // 先確認瀏覽器支援 WebGL2（Godot 必需）；不支援就略過遊戲，直接顯示拼好的鏡子與標題
-                (function () {
-                    var frame = document.getElementById('mirror-game');
-                    var ok = false;
-                    try {
-                        var c = document.createElement('canvas');
-                        ok = !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
-                    } catch (e) { ok = false; }
-                    if (ok) {
-                        frame.src = frame.getAttribute('data-src');
-                        return;
-                    }
-                    frame.remove();
-                    document.documentElement.classList.add('no-webgl2');
-                    window.addEventListener('DOMContentLoaded', function () {
-                        if (typeof showTitleAndHint === 'function') showTitleAndHint();
-                    });
-                })();
-            </script>
+        <div class="interactive-game">
+            <!-- 開場互動：拖曳碎片拼回鏡子（純網頁版，不需下載遊戲引擎） -->
+            <div class="mp" id="mirror-puzzle" role="application" aria-label="互動遊戲：把散落的六片鏡子碎片拖回鏡框裡">
+                <div class="mp__world">
+                    <img class="mp__tray" src="images/mirror-puzzle/tray.webp" alt="" draggable="false">
+                    <div class="mp__pieces"></div>
+                    <img class="mp__rim" src="images/mirror-puzzle/tray-rim.webp" alt="" draggable="false">
+                    <div class="mp__hand" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M24 30V12a5 5 0 0 1 10 0v14l2-1a5 5 0 0 1 6 2l1 1a5 5 0 0 1 7 3l1 2c2 1 3 3 3 6v9c0 9-7 14-15 14h-6c-5 0-9-2-12-6L9 40a5 5 0 0 1 7-7l8 6Z" fill="#FFFDF9" stroke="#2B2522" stroke-width="3" stroke-linejoin="round"/></svg>
+                    </div>
+                    <p class="mp__thought" aria-live="polite"></p>
+                </div>
+                <button type="button" class="mp__skip">略過遊戲</button>
+            </div>
         </div>
         <div class="scroll-hint">向下滾動以繼續閱讀</div>
-        <p class="webgl-note">你的瀏覽器目前無法執行拼鏡子互動遊戲（需要 WebGL2）。<br>可在瀏覽器設定開啟「硬體加速」後重新整理。</p>
         <div class="game-hint" id="game-hint">
             <p>拖曳碎片來拼合鏡子！</p>
         </div>
@@ -3270,5 +3378,6 @@
             else if (mq.addListener) mq.addListener(onChange);
         })();
     </script>
+    <script src="mirror-puzzle.js?v=1"></script>
 </body>
 </html>
