@@ -1243,16 +1243,8 @@
         .hero {
             height: 100vh;
             height: 100lvh;          /* 手機瀏覽器工具列收合時也佔滿，不露出下方內容 */
-            /* 仿遊戲畫面的紙張污漬質感，讓上下留白跟遊戲畫面連成一片 */
-            background-color: #9A8C75;
-            background-image:
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.26 0 0 0 0 0.2 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.35'/%3E%3C/svg%3E"),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.005' numOctaves='4' seed='23'/%3E%3CfeColorMatrix values='0 0 0 0 0.72 0 0 0 0 0.67 0 0 0 0 0.56 0 0 0 1.2 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E"),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.37 0 0 0 0 0.29 0 0 0 1.6 -0.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E"),
-                linear-gradient(180deg, #9E9179 0%, #9A8C75 50%, #968770 100%);
-            background-size: 160px 160px, cover, cover, 100% 100%;
-            background-repeat: repeat, no-repeat, no-repeat, no-repeat;
-            background-position: 0 0, center, center, 0 0;
+            /* 直接用遊戲本身的背景圖（鏡像拼接成可無縫重複的圖），與遊戲畫面對齊，紋理無縫接上 */
+            background: #9A8C75 url("images/hero-bg.jpg") center center / 200% auto repeat;
         }
         .interactive-game {
             height: 100%;
@@ -1280,14 +1272,18 @@
         }
         /* 遊戲畫面上下邊緣羽化，融進背景，不留下明顯的接縫 */
         .interactive-game iframe {
-            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-            mask-image: linear-gradient(180deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
         }
         /* 螢幕比遊戲更寬時（左右留白），改成左右羽化 */
         @media (min-aspect-ratio: 1600/812) {
+            .hero {
+                background-size: calc(200vh * 1600 / 812) auto;
+                background-size: calc(200lvh * 1600 / 812) auto;
+            }
             .interactive-game iframe {
-                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
-                mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+                mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
             }
         }
 
