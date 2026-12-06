@@ -1295,6 +1295,200 @@
             .content.animate { transform: none; transition: opacity 0.4s ease; }
         }
 
+        /* ---------- 故事卡片（改版） ---------- */
+        #main-container { scroll-margin-top: 40px; }
+        .story-intro {
+            max-width: 720px;
+            margin: 0 auto 22px;
+            color: var(--on-bg);
+            transition: color 0.6s ease;
+        }
+        .story-intro__eyebrow {
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 1.1rem;
+            color: var(--on-bg-accent);
+        }
+        .story-intro__title {
+            margin: 4px 0 6px;
+            font-family: var(--serif);
+            font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem);
+            color: inherit;
+        }
+        .story-intro__hint {
+            margin: 0;
+            font-size: 0.8rem;
+            letter-spacing: 0.14em;
+            opacity: 0.7;
+        }
+        .story-intro__swipe { display: none; }
+
+        .story-cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            max-width: 720px;
+            margin: 0 auto 40px;
+        }
+        .story-card {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            box-sizing: border-box;
+            width: auto;
+            max-width: none;
+            min-height: 300px;
+            margin: 0;
+            padding: 24px 22px 22px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            border-radius: 24px;
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 245, 247, 0.88) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 1px 2px rgba(30, 24, 22, 0.06), 0 22px 48px -18px rgba(27, 30, 43, 0.45);
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        /* 每張卡片各自的色彩光暈 */
+        .story-card::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            top: -30%;
+            right: -30%;
+            width: 90%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            filter: blur(10px);
+            opacity: 0.55;
+            transition: opacity 0.35s ease, transform 0.5s ease;
+        }
+        .story-card--01::before { background: radial-gradient(circle, #F2C4C9 0%, transparent 65%); }
+        .story-card--02::before { background: radial-gradient(circle, #CFC3EE 0%, transparent 65%); }
+        .story-card--03::before { background: radial-gradient(circle, #FFD6BF 0%, transparent 65%); }
+        .story-card:hover,
+        .story-card:focus-visible {
+            transform: translateY(-6px);
+            box-shadow: 0 1px 2px rgba(30, 24, 22, 0.06), 0 30px 60px -18px rgba(27, 30, 43, 0.55);
+            outline: none;
+        }
+        .story-card:hover::before { opacity: 0.85; transform: scale(1.1); }
+        .story-card:focus-visible { box-shadow: 0 0 0 3px var(--accent), 0 30px 60px -18px rgba(27, 30, 43, 0.55); }
+
+        .story-card__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .story-card__no {
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 1.05rem;
+            color: var(--accent-deep);
+            white-space: nowrap;
+        }
+        .story-card__who {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            border: 1px solid var(--line);
+            font-size: 0.72rem;
+            letter-spacing: 0.06em;
+            color: var(--ink-body);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+        .story-card h3 {
+            margin: 0 0 12px;
+            font-family: var(--serif);
+            font-size: 1.3rem;
+            line-height: 1.45;
+            color: var(--ink);
+        }
+        .story-card__excerpt {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.85;
+            color: var(--ink-body);
+        }
+        .story-card__more {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            color: var(--ink);
+        }
+        .story-card__arrow {
+            display: inline-grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--ink);
+            color: #F5F0E9;
+            font-size: 0.95rem;
+            letter-spacing: 0;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        .story-card:hover .story-card__arrow {
+            transform: translateX(4px);
+            background: var(--accent-deep);
+        }
+        .story-card__bignum {
+            position: absolute;
+            z-index: -1;
+            right: 10px;
+            bottom: 44px;
+            font-family: var(--latin-italic);
+            font-style: italic;
+            font-size: 6.5rem;
+            line-height: 1;
+            color: var(--ink);
+            opacity: 0.06;
+            pointer-events: none;
+        }
+        #story-content { scroll-margin-top: 40px; }
+        #back-to-cards { margin-top: 12px; }
+
+        /* 手機：故事卡改為左右滑動的輪播 */
+        @media (max-width: 760px) {
+            .story-intro { padding: 0 4px; }
+            .story-intro__swipe { display: inline; }
+            .story-cards {
+                display: grid;
+                grid-template-columns: none;
+                grid-auto-flow: column;
+                grid-auto-columns: 82%;
+                justify-content: start;   /* 原本的置中會把第一張卡推到看不到的左邊 */
+                gap: 14px;
+                max-width: none;
+                margin: 0 -16px 40px;
+                padding: 6px 16px 26px;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                scroll-padding: 0 16px;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .story-cards::-webkit-scrollbar { display: none; }
+            .story-card {
+                min-height: 290px;
+                scroll-snap-align: start;
+            }
+            .story-card:hover { transform: none; }
+        }
+
         /* ---------- 手機 ---------- */
         @media (max-width: 600px) {
             .chapter-section { padding: 80px 16px 40px; }
@@ -1305,7 +1499,6 @@
                 font-size: 1rem;
             }
             #quiz-container { padding: 22px 16px; }
-            .story-cards { grid-template-columns: 1fr; gap: 14px; }
             .dot-nav { right: 4px; }
             .dot { width: 6px; height: 6px; margin: 8px 0; }
             .dot.active { height: 18px; }
@@ -1714,28 +1907,50 @@
 
         <div id="main-container">
             <!-- 故事卡片區 -->
+            <div class="story-intro">
+                <span class="story-intro__eyebrow">Stories</span>
+                <h3 class="story-intro__title">三則受訪者的故事</h3>
+                <p class="story-intro__hint">點選卡片閱讀全文<span class="story-intro__swipe">・左右滑動看更多</span></p>
+            </div>
             <div id="story-cards" class="story-cards">
-                <div class="story-card" data-story="story1">
+                <article class="story-card story-card--01" data-story="story1" role="button" tabindex="0" aria-label="閱讀故事：不經意的話語，揮之不去的傷痕">
+                    <div class="story-card__top">
+                        <span class="story-card__no">Story 01</span>
+                        <span class="story-card__who">樂樂</span>
+                    </div>
                     <h3>不經意的話語，<br>揮之不去的傷痕</h3>
-                    <p>從159公斤瘦身到53公斤的樂樂，...<br><br><span class="highlight-gray">&lt;點擊閱讀更多&gt;</span></p>
-                </div>
-           
-            
-                <div class="story-card" data-story="story2">
+                    <p class="story-card__excerpt">從159公斤瘦身到53公斤的樂樂，...</p>
+                    <span class="story-card__more">閱讀故事<span class="story-card__arrow" aria-hidden="true">→</span></span>
+                    <span class="story-card__bignum" aria-hidden="true">01</span>
+                </article>
+                <article class="story-card story-card--02" data-story="story2" role="button" tabindex="0" aria-label="閱讀故事：他人塑造的自己">
+                    <div class="story-card__top">
+                        <span class="story-card__no">Story 02</span>
+                        <span class="story-card__who">小黑・Oscar Wilde</span>
+                    </div>
                     <h3>他人塑造的自己</h3>
-                    <p>想要一雙「小鳥腿」的小黑，渴望歐美挺鼻的 Oscar Wilde，... <br><br><span class="highlight-gray">&lt;點擊閱讀更多&gt;</span></p>
-                </div>
-                <div class="story-card" data-story="story3">
+                    <p class="story-card__excerpt">想要一雙「小鳥腿」的小黑，渴望歐美挺鼻的 Oscar Wilde，...</p>
+                    <span class="story-card__more">閱讀故事<span class="story-card__arrow" aria-hidden="true">→</span></span>
+                    <span class="story-card__bignum" aria-hidden="true">02</span>
+                </article>
+                <article class="story-card story-card--03" data-story="story3" role="button" tabindex="0" aria-label="閱讀故事：不自信的心魔">
+                    <div class="story-card__top">
+                        <span class="story-card__no">Story 03</span>
+                        <span class="story-card__who">張生</span>
+                    </div>
                     <h3>不自信的心魔</h3>
-                    <p>張生：別人看我是不是像在看殺人犯？... <br><br><span class="highlight-gray">&lt;點擊閱讀更多&gt;</span></p>
-                </div>
+                    <p class="story-card__excerpt">張生：別人看我是不是像在看殺人犯？...</p>
+                    <span class="story-card__more">閱讀故事<span class="story-card__arrow" aria-hidden="true">→</span></span>
+                    <span class="story-card__bignum" aria-hidden="true">03</span>
+                </article>
+            </div>
             </div>
         
             <!-- 故事內容區 -->
             <div id="story-content" style="display: none;">
                 
                 <div id="story-text"></div>
-                <button id="back-to-cards">返回</button>
+                <button id="back-to-cards">← 返回故事列表</button>
             </div>
         </div>
         
@@ -2437,19 +2652,31 @@
             };
 
             // 點擊卡片顯示對應的故事內容
+            const storyIntro = document.querySelector(".story-intro");
+            const mainContainer = document.getElementById("main-container");
+
+            function openStory(card) {
+                const storyKey = card.getAttribute("data-story");
+                storyText.innerHTML = stories[storyKey]; // 正確插入 HTML
+                storyCardsContainer.style.display = "none";
+                if (storyIntro) storyIntro.style.display = "none";
+                storyContentContainer.style.display = "block";
+                mainContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
             storyCards.forEach(card => {
-                card.addEventListener("click", () => {
-                    const storyKey = card.getAttribute("data-story");
-                    storyText.innerHTML = stories[storyKey]; // 正確插入 HTML
-                    storyCardsContainer.style.display = "none";
-                    storyContentContainer.style.display = "block";
+                card.addEventListener("click", () => openStory(card));
+                card.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openStory(card); }
                 });
             });
 
-            // 返回卡片列表
+            // 返回卡片列表（清掉 inline display，讓 CSS 的 grid／輪播版面生效）
             backToCardsButton.addEventListener("click", () => {
                 storyContentContainer.style.display = "none";
-                storyCardsContainer.style.display = "flex";
+                storyCardsContainer.style.display = "";
+                if (storyIntro) storyIntro.style.display = "";
+                mainContainer.scrollIntoView({ behavior: "smooth", block: "start" });
             });
         });
 
