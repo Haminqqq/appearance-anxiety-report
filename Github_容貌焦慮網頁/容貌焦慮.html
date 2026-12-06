@@ -1243,7 +1243,8 @@
         .hero {
             height: 100vh;
             height: 100lvh;          /* 手機瀏覽器工具列收合時也佔滿，不露出下方內容 */
-            background: linear-gradient(180deg, #9E9179 0%, #9A8C75 50%, #968770 100%);
+            /* 直接用遊戲本身的背景圖（鏡像拼接成可無縫重複的圖），與遊戲畫面對齊，紋理無縫接上 */
+            background: #9A8C75 url("images/hero-bg.jpg") center center / 200% auto repeat;
         }
         .interactive-game {
             height: 100%;
@@ -1268,6 +1269,22 @@
             height: auto;
             aspect-ratio: 1600 / 812;
             clip-path: inset(1px 0);  /* 裁掉尺寸取整時可能出現的 1px 黑線 */
+        }
+        /* 遊戲畫面上下邊緣羽化，融進背景，不留下明顯的接縫 */
+        .interactive-game iframe {
+            -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+            mask-image: linear-gradient(180deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+        }
+        /* 螢幕比遊戲更寬時（左右留白），改成左右羽化 */
+        @media (min-aspect-ratio: 1600/812) {
+            .hero {
+                background-size: calc(200vh * 1600 / 812) auto;
+                background-size: calc(200lvh * 1600 / 812) auto;
+            }
+            .interactive-game iframe {
+                -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+                mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+            }
         }
 
         /* ---------- 捲動轉場：開場自然離開、內容平順出現 ---------- */
@@ -2780,28 +2797,39 @@
             const lg = el('linearGradient', { id: 'door-inside', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
             el('stop', { offset: '0%', 'stop-color': '#FFF8EC' }, lg);
             el('stop', { offset: '100%', 'stop-color': '#FFD6BF' }, lg);
+            const sg = el('linearGradient', { id: 'door-spill', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
+            el('stop', { offset: '0%', 'stop-color': '#FFE6D2', 'stop-opacity': '0.9' }, sg);
+            el('stop', { offset: '100%', 'stop-color': '#FFE6D2', 'stop-opacity': '0' }, sg);
 
             const halo = el('ellipse', { cx: CX, cy: 250, rx: 120, ry: 170, fill: 'url(#door-glow)', opacity: 0 });
+
+            // 門框（實心框條，畫在門板下方，開門時門板會蓋在框前面）
+            const T = 14; // 框條寬度
+            el('path', {
+                d: `M${F.x1 - T},${F.y2} V${F.y1 - T} H${F.x2 + T} V${F.y2} Z M${F.x1},${F.y2} V${F.y1} H${F.x2} V${F.y2} Z`,
+                'fill-rule': 'evenodd', fill: '#F3ECEF', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round'
+            });
 
             // 門後的空間：先是暗的，打開後被光填滿
             el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: '#4A4160' });
             const inside = el('rect', { x: F.x1, y: F.y1, width: F.x2 - F.x1, height: F.y2 - F.y1, fill: 'url(#door-inside)', opacity: 0 });
 
-            // 地板線
-            el('line', { x1: 60, y1: F.y2, x2: 340, y2: F.y2, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.35 });
+            // 地板線（只畫在門框兩側，不穿過門口）
+            el('line', { x1: 60, y1: F.y2, x2: F.x1 - T, y2: F.y2, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.35 });
+            el('line', { x1: F.x2 + T, y1: F.y2, x2: 340, y2: F.y2, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round', opacity: 0.35 });
+            // 從門口灑到地上的光
+            const spill = el('polygon', {
+                points: `${F.x1},${F.y2} ${F.x2},${F.y2} ${F.x2 + 46},${F.y2 + 52} ${F.x1 - 46},${F.y2 + 52}`,
+                fill: 'url(#door-spill)', opacity: 0
+            });
 
             // 門板（以多邊形模擬透視開門）
-            const doorEdge = el('polygon', { fill: '#E9DFEF', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-            const door = el('polygon', { fill: '#FBF7F2', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round' });
-            const panelTop = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
-            const panelBottom = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.8, opacity: 0.7 });
+            const doorEdge = el('polygon', { fill: '#E4D8E6', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+            const door = el('polygon', { fill: '#FBF7F2', stroke: INK, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+            const panelTop = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round', opacity: 0.55 });
+            const panelBottom = el('polygon', { fill: 'none', stroke: INK, 'stroke-width': 1.5, 'stroke-linejoin': 'round', opacity: 0.55 });
             const knob = el('circle', { r: 5, fill: INK });
 
-            // 門框（畫在門板上方）
-            el('path', {
-                d: `M${F.x1 - 16},${F.y2} V${F.y1 - 16} H${F.x2 + 16} V${F.y2} M${F.x1},${F.y2} V${F.y1} H${F.x2} V${F.y2}`,
-                fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-linejoin': 'round'
-            });
 
             // 鎖鏈：三條穿過中心點，每條在中心斷成兩半
             const chainsLayer = el('g', {});
@@ -2896,12 +2924,13 @@
                 const th = open * 72 * Math.PI / 180;
                 const w = F.x2 - F.x1;
                 const fx = F.x1 + w * Math.cos(th);
-                const dy = 26 * Math.sin(th);
-                const q = [[F.x1, F.y1], [fx, F.y1 - dy], [fx, F.y2 + dy * 0.5], [F.x1, F.y2]];
+                const dTop = 18 * Math.sin(th), dBot = 12 * Math.sin(th);
+                const q = [[F.x1, F.y1], [fx, F.y1 - dTop], [fx, F.y2 + dBot], [F.x1, F.y2]];
                 door.setAttribute('points', pts(q));
-                // 門的厚度
-                const t = 7 * Math.sin(th);
-                doorEdge.setAttribute('points', pts([[fx, F.y1 - dy], [fx + t, F.y1 - dy + 3], [fx + t, F.y2 + dy * 0.5 - 2], [fx, F.y2 + dy * 0.5]]));
+                // 門的厚度：沿著門的自由邊往門內側收一點
+                const t = 8 * Math.sin(th);
+                doorEdge.setAttribute('points', pts([[fx, F.y1 - dTop], [fx + t, F.y1 - dTop + t * 0.35], [fx + t, F.y2 + dBot - t * 0.25], [fx, F.y2 + dBot]]));
+                doorEdge.setAttribute('opacity', th > 0.02 ? 1 : 0);
                 // 門板上的裝飾框（在四邊形上取點）
                 const at = (u, v) => {
                     const top = [q[0][0] + (q[1][0] - q[0][0]) * u, q[0][1] + (q[1][1] - q[0][1]) * u];
@@ -2910,13 +2939,14 @@
                 };
                 panelTop.setAttribute('points', pts([at(0.17, 0.07), at(0.83, 0.07), at(0.83, 0.42), at(0.17, 0.42)]));
                 panelBottom.setAttribute('points', pts([at(0.17, 0.52), at(0.83, 0.52), at(0.83, 0.93), at(0.17, 0.93)]));
-                const k = at(0.86, 0.5);
+                const k = at(0.88, 0.5);
                 knob.setAttribute('cx', k[0]);
                 knob.setAttribute('cy', k[1]);
 
                 // 4. 光透出來
                 const light = seg(p, 0.5, 0.95);
                 inside.setAttribute('opacity', easeOut(light));
+                spill.setAttribute('opacity', easeOut(light) * open);
                 halo.setAttribute('opacity', easeOut(light));
                 halo.setAttribute('rx', 110 + light * 90);
                 halo.setAttribute('ry', 160 + light * 80);
