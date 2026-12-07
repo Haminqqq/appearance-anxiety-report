@@ -1678,14 +1678,20 @@
         }
         /* 手機橫向：遊戲以最大尺寸滿版呈現（維持 16:9，不變形） */
         @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+            /* 捲到遊戲附近時自動對齊，整個畫面只留遊戲 */
+            html { scroll-snap-type: y proximity; }
             .game-stage {
                 height: 100vh;
-                height: 100svh;
+                height: 100dvh; /* 跟著網址列收合即時變化，才能真正填滿畫面 */
                 padding: 0;
                 gap: 0;
+                scroll-snap-align: start;
+                scroll-snap-stop: always;
+                background: #DCD2E5; /* 與遊戲底色相同，左右留白看起來是遊戲的一部分 */
             }
             .game-stage .unity-iframe {
-                width: min(100vw, calc(100svh * 16 / 9));
+                width: min(100vw, calc(100vh * 16 / 9));
+                width: min(100vw, calc(100dvh * 16 / 9));
                 border-radius: 0;
                 box-shadow: none;
             }

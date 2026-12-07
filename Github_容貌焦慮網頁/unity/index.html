@@ -135,12 +135,22 @@
       }
 
       loadingBar.style.display = "flex";
-      if (isMobile) {
-        // 手機：遊戲檔很大，等讀者點擊才開始下載
+      var conn = navigator.connection || {};
+      var limitedData = conn.saveData || conn.type === "cellular";
+      var started = false;
+      function startOnce() { if (started) return; started = true; startGame(); }
+      if (isMobile && limitedData) {
+        // 手機確定在用行動數據或省流量模式：遊戲檔很大，等讀者點擊才開始下載
         loadingBar.classList.add("is-waiting");
-        document.getElementById("start-button").addEventListener("click", startGame, { once: true });
+        document.getElementById("start-button").addEventListener("click", startOnce, { once: true });
+      } else if (isMobile && "IntersectionObserver" in window) {
+        // 其他手機：捲到遊戲出現在畫面上就自動載入，讀者只需在遊戲裡按一次開始
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].intersectionRatio >= 0.4) { io.disconnect(); startOnce(); }
+        }, { threshold: [0, 0.4, 0.8] });
+        io.observe(container);
       } else {
-        startGame();
+        startOnce();
       }
     </script>
   </body>
