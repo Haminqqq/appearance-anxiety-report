@@ -2213,50 +2213,6 @@
             45% { transform: translateX(-1.5%); } 60% { transform: translateX(1.1%); }
             75% { transform: translateX(-0.6%); }
         }
-        /* 手機直向：改成直式畫面，對話框加寬、字放大，直拿也好讀 */
-        @media (orientation: portrait) and (max-width: 900px) {
-            .game-stage .som {
-                width: 100vw;
-                height: min(100svh - 32px, 178vw);
-                aspect-ratio: auto;
-                border-radius: 0;
-                box-shadow: none;
-            }
-            .som .som__char { height: calc(var(--h, 90) * 0.78cqh); left: 50%; }
-            .som .som__dialog { left: 3%; width: 94%; bottom: 2.5%; border-radius: 14px; padding: 4px 6px 7px; }
-            .som .som__name { min-height: 0; font-size: 16px; padding: 3px 6px 5px; }
-            .som .som__box { min-height: 104px; padding: 12px 14px 30px; border-radius: 9px; }
-            .som p.som__text { font-size: 16.5px; }
-            .som .som__cont { width: 20px; height: 20px; border-width: 2px; right: 10px; bottom: 8px; }
-            .som .som__cont::after { border-width: 5px; border-top-width: 6px; border-bottom-width: 0; }
-            .som .som__menu { width: 86%; bottom: 8%; gap: 10px; }
-            .som button.som__option { min-height: 52px; font-size: 16px; border-radius: 10px; }
-            .som .som__narration { padding: 26px 22px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.8) 12%, rgba(0,0,0,0.8) 88%, rgba(0,0,0,0) 100%); }
-            .som .som__narration p { max-width: none; font-size: 16.5px; }
-            .som .som__next { width: 28px; height: 28px; right: 22px; bottom: 6px; }
-            .som .som__next::after { width: 8px; height: 8px; border-width: 2px; }
-            .som .som__caption p { font-size: 26px; }
-            .som .som__end p { font-size: 18px; padding: 0 20px; text-align: center; }
-            .som button.som__start, .som button.som__again, .som button.som__read { font-size: 16px; padding: 12px 28px; min-width: 140px; }
-            .som .som__cover { padding-bottom: 8cqh; }
-            .som .som__bg { object-position: 60% center; }
-            .som .som__bgs .som__bg:first-child { object-position: 66% center; }
-            .som .som__cover p.som__cover-title {
-                display: block;
-                position: absolute; left: 26px; top: 28px;
-                margin: 0;
-                font-family: var(--sans);
-                font-weight: 300;
-                font-size: 26px;
-                line-height: 1.55;
-                letter-spacing: 0.55em;
-                color: #fff;
-                text-align: left;
-                text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
-                opacity: 1; filter: none;
-            }
-        }
-        .som p.som__cover-title { display: none; }
         @media (prefers-reduced-motion: reduce) {
             .som .som__bg, .som .som__char, .som .som__dialog { transition: none; }
             .som .som__cont, .som .som__next { animation: none !important; }
@@ -2684,7 +2640,6 @@
                 <div class="som__menu" role="group" aria-label="選擇"></div>
                 <div class="som__cover is-on">
                     <h3 class="sr-only">Shape of Me</h3>
-                    <p class="som__cover-title" aria-hidden="true">SHAPE<br>OF<br>ME</p>
                     <button type="button" class="som__start">Start</button>
                 </div>
                 <div class="som__end">
@@ -2698,6 +2653,15 @@
                     <svg class="som__mute-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
                     <svg class="som__mute-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
                 </button>
+            </div>
+            <div class="rotate-hint" aria-hidden="true">
+                <svg class="rotate-hint__icon" viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="15" y="6" width="18" height="30" rx="3.5"/>
+                    <path d="M21 31h6"/>
+                    <path d="M38 22a14 14 0 0 1-6 14" />
+                    <path d="M34.5 36.5 32 36l.6-2.6"/>
+                </svg>
+                <span>將手機轉為橫向，遊戲會滿版呈現</span>
             </div>
         </section>
 
