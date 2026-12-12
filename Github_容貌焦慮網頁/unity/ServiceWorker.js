@@ -1,11 +1,11 @@
 // 更新網頁殼時請調高版本號，舊快取會在新版啟用時被清除
-const cacheName = "ShapeOfMe-v3";
+const cacheName = "ShapeOfMe-v4";
 const contentToCache = [
     "Build/ShapeOfMe.loader.js",
     "Build/ShapeOfMe.framework.js",
     "Build/ShapeOfMe.data",
     "Build/ShapeOfMe.wasm",
-    "TemplateData/style.css?v=3"
+    "TemplateData/style.css?v=4"
 
 ];
 
@@ -21,6 +21,8 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('fetch', function (e) {
+    // 只快取遊戲本體與樣式；網頁殼（index.html 等）每次都抓最新版，更新才會立刻生效
+    if (e.request.method !== 'GET' || !/\/(Build|TemplateData)\//.test(new URL(e.request.url).pathname)) return;
     e.respondWith((async function () {
       let response = await caches.match(e.request);
       console.log(`[Service Worker] Fetching resource: ${e.request.url}`);
@@ -29,7 +31,7 @@ self.addEventListener('fetch', function (e) {
       response = await fetch(e.request);
       const cache = await caches.open(cacheName);
       console.log(`[Service Worker] Caching new resource: ${e.request.url}`);
-      cache.put(e.request, response.clone());
+      if (response.ok) cache.put(e.request, response.clone()); // 不快取失敗的回應，否則重新整理也救不回來
       return response;
     })());
 });
