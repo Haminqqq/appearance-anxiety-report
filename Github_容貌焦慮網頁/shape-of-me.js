@@ -173,24 +173,49 @@
     // ---------- 聲音（原遊戲的打字聲與點擊聲） ----------
     let muted = false;
     try { muted = localStorage.getItem('som-muted') === '1'; } catch (_) {}
-    let actx = null, buffers = {};
-    function initAudio() {
-        if (actx || !(window.AudioContext || window.webkitAudioContext)) return;
+    let actx = null, buffers = {}, unlockEl = null;
+    // 先下載音檔，等讀者按下 Start（瀏覽器允許播放聲音）時再解碼
+    const rawAudio = {};
+    ['MidVoice', 'Click2'].forEach(n => {
+        rawAudio[n] = fetch(IMG + 'audio/' + n + '.m4a').then(r => r.arrayBuffer()).catch(() => null);
+    });
+    // iPhone 的靜音鍵會連網頁音效一起關掉：宣告這是「播放」用途，靜音模式也能聽到
+    function iosPlayback() {
+        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+        if (unlockEl) return;
         try {
-            actx = new (window.AudioContext || window.webkitAudioContext)();
-            ['MidVoice', 'Click2'].forEach(n => {
-                fetch(IMG + 'audio/' + n + '.m4a').then(r => r.arrayBuffer())
-                    .then(b => new Promise((ok, no) => actx.decodeAudioData(b, ok, no)))
-                    .then(buf => { buffers[n] = buf; }).catch(() => {});
-            });
-        } catch (_) { actx = null; }
+            // 舊版 iOS：先播一小段無聲音訊，讓聲音走「播放」通道
+            unlockEl = document.createElement('audio');
+            unlockEl.setAttribute('x-webkit-airplay', 'deny');
+            unlockEl.preload = 'auto';
+            unlockEl.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+            const pr = unlockEl.play();
+            if (pr && pr.catch) pr.catch(() => {});
+        } catch (_) {}
+    }
+    function initAudio() {
+        iosPlayback();
+        if (!actx && (window.AudioContext || window.webkitAudioContext)) {
+            try {
+                actx = new (window.AudioContext || window.webkitAudioContext)();
+                Object.keys(rawAudio).forEach(n => {
+                    rawAudio[n].then(b => b && new Promise((ok, no) => actx.decodeAudioData(b.slice(0), ok, no)))
+                        .then(buf => { if (buf) buffers[n] = buf; }).catch(() => {});
+                });
+            } catch (_) { actx = null; }
+        }
+        wake();
+    }
+    // 手機切到背景或來電後，音訊會被暫停；每次點擊都喚醒一次
+    function wake() {
+        if (actx && actx.state !== 'running') { try { actx.resume(); } catch (_) {} }
     }
     function play(n, vol) {
         if (muted || !actx || !buffers[n]) return;
         try {
             const src = actx.createBufferSource(), g = actx.createGain();
             g.gain.value = vol; src.buffer = buffers[n];
-            src.connect(g); g.connect(actx.destination); src.start();
+            src.connect(g); g.connect(actx.destination); src.start(0);
         } catch (_) {}
     }
     function renderMute() {
@@ -214,6 +239,7 @@
 
     function waitClick() { return new Promise(r => { advance = r; }); }
     function onAdvance(e) {
+        wake();
         if (e && e.target.closest('button')) return;
         if (typing) { typing.finish(); return; }
         if (advance) { const r = advance; advance = null; r(); }
@@ -325,6 +351,8 @@
         for (let i = 0; i < block.length; i++) {
             if (!alive(id)) return;
             const [op, a, b, c] = block[i];
+            // 跟原遊戲一樣：台詞說完、接著不是對話時，對話框就收起來
+            if (op !== 'say' && op !== 'show' && op !== 'hide') dialog.classList.remove('is-on');
             if (op === 'bg') await setBg(a);
             else if (op === 'show') await show(a, b);
             else if (op === 'hide') await hide(a);
@@ -351,7 +379,6 @@
 
     function start() {
         initAudio();
-        if (actx && actx.state === 'suspended') actx.resume();
         play('Click2', 0.5);
         preloadAll();
         reset();
