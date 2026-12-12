@@ -1962,6 +1962,261 @@
             .mp__piece.is-help img, .mp__ghost.is-on { animation: none; }
             .mp__ghost.is-on { opacity: 0.35; }
         }
+
+        /* ===== Shape of Me（網頁版文字冒險） ===== */
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .som {
+            position: relative;
+            overflow: hidden;
+            container-type: size;
+            background: #1d1b22;
+            color: #fff;
+            cursor: pointer;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-family: var(--sans);
+            outline: none;
+        }
+        .som:not(.is-playing) { cursor: default; }
+        .som .som__bgs, .som .som__bg, .som .som__dark, .som .som__chars { position: absolute; inset: 0; }
+        .som .som__bg {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        .som .som__bg.is-on { opacity: 1; }
+        .som .som__dark { background: #000; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+        .som .som__dark.is-on { opacity: 1; }
+        .som .som__chars { pointer-events: none; }
+        .som .som__char {
+            position: absolute;
+            left: 51.5%;
+            bottom: 0;
+            height: calc(var(--h, 90) * 1cqh);
+            width: auto;
+            max-width: none;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+        .som .som__char.is-on { opacity: 1; }
+        /* 對話框：沿用原遊戲的白框＋深灰內框 */
+        .som .som__dialog {
+            position: absolute;
+            left: 15.6%;
+            width: 68.8%;
+            bottom: 2.2%;
+            padding: 0.5cqh 0.7cqw 0.8cqh;
+            border-radius: 1.6cqh;
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow: 0 0.6cqh 2cqh rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            transform: translateY(1cqh);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+        .som .som__dialog.is-on { opacity: 1; transform: none; }
+        .som .som__name {
+            min-height: 4.4cqh;
+            padding: 0.3cqh 0.6cqw 0.4cqh;
+            font-size: 3.3cqh;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #111;
+        }
+        .som .som__dialog.no-name .som__name { min-height: 1.2cqh; padding: 0; }
+        .som .som__box {
+            position: relative;
+            min-height: 18cqh;
+            padding: 1.4cqh 1.2cqw 3.4cqh;
+            border-radius: 1cqh;
+            background: rgba(58, 58, 58, 0.96);
+        }
+        .som p.som__text {
+            margin: 0;
+            font-size: 3.4cqh;
+            line-height: 1.6;
+            letter-spacing: 0.04em;
+            color: #fff;
+            text-align: left;
+            opacity: 1;
+            filter: none;
+        }
+        .som .som__cont {
+            position: absolute;
+            right: 1cqw;
+            bottom: 1cqh;
+            width: 3.2cqh; height: 3.2cqh;
+            border-radius: 50%;
+            border: 0.35cqh solid #3ab7d8;
+            opacity: 0;
+        }
+        .som .som__cont::after {
+            content: "";
+            position: absolute;
+            left: 50%; top: 56%;
+            border: 0.75cqh solid transparent;
+            border-top: 0.95cqh solid #3ab7d8;
+            border-bottom: 0;
+            transform: translate(-50%, -50%);
+        }
+        .som .som__dialog.is-ready .som__cont { opacity: 1; animation: som-bob 1.2s ease-in-out infinite; }
+        @keyframes som-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.5cqh); } }
+        /* 選項 */
+        .som .som__menu {
+            position: absolute;
+            left: 50%;
+            bottom: 12%;
+            width: 34%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 1.2cqh;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .som .som__menu.is-on { opacity: 1; pointer-events: auto; }
+        .som button.som__option {
+            width: 100%;
+            min-height: 7.8cqh;
+            padding: 1cqh 1.5cqw;
+            border: 0;
+            border-radius: 0.8cqh;
+            background: rgba(52, 52, 52, 0.82);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 3.1cqh;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .som button.som__option:hover, .som button.som__option:focus-visible { background: rgba(196, 116, 126, 0.92); transform: translateY(-1px); outline: none; }
+        /* 抵達餐廳／抵達房間 */
+        .som .som__caption {
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(0, 0, 0, 0.62);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .som .som__caption.is-on { opacity: 1; }
+        .som .som__caption p {
+            margin: 0;
+            font-family: var(--serif);
+            font-size: 5cqh;
+            letter-spacing: 0.3em;
+            color: #fff;
+            opacity: 1; filter: none;
+        }
+        /* 旁白 */
+        .som .som__narration {
+            position: absolute;
+            left: 0; right: 0;
+            top: 50%;
+            padding: 4cqh 8cqw 4cqh 7cqw;
+            transform: translateY(-50%);
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0) 100%);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+        .som .som__narration.is-on { opacity: 1; }
+        .som .som__narration p {
+            margin: 0;
+            max-width: 75cqw;
+            white-space: pre-line;
+            font-family: var(--serif);
+            font-size: 3.6cqh;
+            line-height: 1.9;
+            letter-spacing: 0.06em;
+            color: #fff;
+            text-align: left;
+            opacity: 1; filter: none;
+        }
+        .som .som__next {
+            position: absolute;
+            right: 8cqw; bottom: 2.5cqh;
+            width: 5cqh; height: 5cqh;
+            border-radius: 50%;
+            background: #fff;
+            animation: som-bob 1.2s ease-in-out infinite;
+        }
+        .som .som__next::after {
+            content: "";
+            position: absolute; left: 50%; top: 45%;
+            width: 1.4cqh; height: 1.4cqh;
+            border-right: 0.4cqh solid #333; border-bottom: 0.4cqh solid #333;
+            transform: translate(-50%, -50%) rotate(45deg);
+        }
+        /* 封面與結尾 */
+        .som .som__cover, .som .som__end {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+            padding-bottom: 5cqh;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+        .som .som__cover.is-on, .som .som__end.is-on { opacity: 1; pointer-events: auto; }
+        .som .som__end { justify-content: center; gap: 4cqh; background: rgba(20, 17, 24, 0.72); }
+        .som .som__end p {
+            margin: 0;
+            font-family: var(--serif);
+            font-size: 4cqh;
+            letter-spacing: 0.12em;
+            color: #fff;
+            opacity: 1; filter: none;
+        }
+        .som .som__end-actions { display: flex; gap: 2cqw; flex-wrap: wrap; justify-content: center; }
+        .som button.som__start, .som button.som__again, .som button.som__read {
+            min-width: 16cqw;
+            padding: 1.6cqh 3cqw;
+            border: 0;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ffffff 0%, #e6e3ea 100%);
+            box-shadow: 0 0.6cqh 2cqh rgba(0, 0, 0, 0.25);
+            color: #444;
+            font-family: var(--sans);
+            font-size: 3.2cqh;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .som button.som__read { background: var(--accent); color: #fff; }
+        .som button.som__start:hover, .som button.som__again:hover, .som button.som__read:hover { transform: translateY(-2px); box-shadow: 0 1cqh 2.6cqh rgba(0, 0, 0, 0.3); }
+        .som button.som__mute {
+            position: absolute; top: 2cqh; right: 1.5cqw; z-index: 5;
+            width: 36px; height: 36px;
+            display: grid; place-items: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            background: rgba(20, 17, 24, 0.4);
+            color: #fff;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .som.is-playing button.som__mute { opacity: 0.85; pointer-events: auto; }
+        .som .som__mute-off, .som .is-muted .som__mute-on { display: none; }
+        .som .is-muted .som__mute-off { display: block; }
+        .som.is-punch { animation: som-punch 0.5s ease; }
+        @keyframes som-punch {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-2.2%); } 30% { transform: translateX(2%); }
+            45% { transform: translateX(-1.5%); } 60% { transform: translateX(1.1%); }
+            75% { transform: translateX(-0.6%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .som .som__bg, .som .som__char, .som .som__dialog { transition: none; }
+            .som .som__cont, .som .som__next { animation: none !important; }
+        }
     </style>
     
 </head>
@@ -2026,7 +2281,7 @@
                 const gameHintParagraph = gameHint.querySelector('p'); // 取得 game-hint 內的 <p> 元素
                 const gameIframe = document.querySelector('iframe');
                 let hasShownHint = false;
-                const iframes = document.querySelectorAll('iframe, .unity-iframe');
+                const iframes = document.querySelectorAll('iframe');
 
                 // 當在 iframe 上滾動時，將事件傳遞給父頁面
                 iframes.forEach(iframe => {
@@ -2372,7 +2627,33 @@
         </div>    
         <!-- Unity 遊戲：獨立佔滿一個畫面 -->
         <section class="game-stage" id="unity-stage" aria-label="互動遊戲 Shape of Me">
-            <iframe class="unity-iframe" src="unity/index.html" loading="lazy" title="Shape of Me 互動遊戲" allow="fullscreen"></iframe>
+            <div class="unity-iframe som" id="shape-of-me" tabindex="-1" role="application" aria-label="文字冒險遊戲 Shape of Me：點擊畫面繼續，選擇樂樂的行動">
+                <div class="som__bgs"></div>
+                <div class="som__dark"></div>
+                <div class="som__chars"></div>
+                <div class="som__caption" aria-live="polite"><p></p></div>
+                <div class="som__narration" aria-live="polite"><p></p><span class="som__next" aria-hidden="true"></span></div>
+                <div class="som__dialog" aria-live="polite">
+                    <div class="som__name"></div>
+                    <div class="som__box"><p class="som__text"></p><span class="som__cont" aria-hidden="true"></span></div>
+                </div>
+                <div class="som__menu" role="group" aria-label="選擇"></div>
+                <div class="som__cover is-on">
+                    <h3 class="sr-only">Shape of Me</h3>
+                    <button type="button" class="som__start">Start</button>
+                </div>
+                <div class="som__end">
+                    <p>遊戲結束，往下滾動繼續閱讀報導</p>
+                    <div class="som__end-actions">
+                        <button type="button" class="som__read">繼續閱讀報導</button>
+                        <button type="button" class="som__again">再玩一次</button>
+                    </div>
+                </div>
+                <button type="button" class="som__mute" aria-pressed="false" aria-label="關閉音效">
+                    <svg class="som__mute-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+                    <svg class="som__mute-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+                </button>
+            </div>
             <div class="rotate-hint" aria-hidden="true">
                 <svg class="rotate-hint__icon" viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="15" y="6" width="18" height="30" rx="3.5"/>
@@ -3398,6 +3679,7 @@
         })();
     </script>
     <script src="mirror-puzzle.js?v=4"></script>
+    <script src="shape-of-me.js?v=1"></script>
     <script>
         // ===== 開場與第一章之間「一捲就到位」 =====
         // 在開場往下捲（滑鼠滾輪、觸控板、鍵盤），頁面自動平順捲到第一章，鏡子隨之往上離開視窗；
