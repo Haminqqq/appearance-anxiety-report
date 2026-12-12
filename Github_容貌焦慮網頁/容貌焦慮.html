@@ -1700,6 +1700,9 @@
         @media (prefers-reduced-motion: reduce) {
             .rotate-hint__icon { animation: none; transform: rotate(-90deg); }
         }
+        /* 遊戲佔滿畫面時，先藏起左側的章節標題，避免疊在遊戲上 */
+        .chapter-title { transition: opacity 0.35s ease; }
+        body.stage-active .chapter-title { opacity: 0 !important; pointer-events: none; }
         /* ===== 內文精緻化：紙感卡片、段落編號、排版細節 ===== */
         .chapter-section { counter-reset: section; }
         .content,
@@ -3377,6 +3380,10 @@
         (function () {
             const stage = document.getElementById('unity-stage');
             if (!stage || !window.matchMedia) return;
+            // 遊戲大半出現在畫面上時，藏起章節標題
+            new IntersectionObserver(([e]) => {
+                document.body.classList.toggle('stage-active', e.intersectionRatio > 0.35);
+            }, { threshold: [0, 0.2, 0.35, 0.5, 0.8] }).observe(stage);
             const mq = window.matchMedia('(pointer: coarse) and (orientation: landscape)');
             let wasVisible = false;
             const io = new IntersectionObserver(([e]) => { wasVisible = e.intersectionRatio > 0.25; }, { threshold: [0, 0.25, 0.5] });

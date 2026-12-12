@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=3">
+    <link rel="stylesheet" href="TemplateData/style.css?v=4">
     <link rel="manifest" href="manifest.webmanifest">
   </head>
   <body>
@@ -27,6 +27,7 @@
           </div>
           <div class="loading-error" id="loading-error">
             遊戲載入失敗，請重新整理頁面再試一次。
+            <br><span class="loading-help" id="loading-detail"></span>
             <br><button type="button" onclick="location.reload()">重新整理</button>
           </div>
         </div>
@@ -48,6 +49,10 @@
 
       function showLoadingError(detail) {
         loadingBar.style.display = "flex";
+        if (detail && detail !== "WebGL 2 unavailable") {
+          var d = document.getElementById("loading-detail");
+          if (d) d.textContent = String(detail).slice(0, 160);
+        }
         loadingBar.classList.remove("is-done");
         loadingBar.classList.add("has-error");
         if (detail) console.error(detail);
@@ -111,8 +116,23 @@
 
       var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
+      // 瀏覽器無法使用 WebGL 2（多半是關閉了「硬體加速／圖形加速」）時，直接說明怎麼開，不必重新整理
+      function hasWebGL2() {
+        try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; }
+      }
+      function showWebGLHelp() {
+        var box = document.getElementById("loading-error");
+        box.innerHTML = "你的瀏覽器目前無法顯示 3D 畫面（WebGL 2 未開啟），所以遊戲無法載入。" +
+          "<br><span class='loading-help'>請到瀏覽器設定開啟「使用圖形加速／硬體加速」後重新啟動瀏覽器：" +
+          "<br>Chrome／Edge：設定 → 系統 → 開啟「可用時使用圖形加速」" +
+          "<br>也可以改用其他瀏覽器開啟本頁</span>" +
+          "<br><button type='button' onclick='location.reload()'>已開啟，重新載入</button>";
+        showLoadingError("WebGL 2 unavailable");
+      }
+
       function startGame() {
         loadingBar.classList.remove("is-waiting");
+        if (!hasWebGL2()) { showWebGLHelp(); return; }
         var script = document.createElement("script");
         script.src = loaderUrl;
         script.onload = () => {
